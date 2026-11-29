@@ -820,9 +820,12 @@
   (function () {
     var box = document.getElementById('intro'), c = document.getElementById('intro-c'), x = c.getContext('2d'), btn = document.getElementById('intro-btn');
     var W = 0, H = 0, D = 1, words = [], cracks = [], shards = [], snap = null, state = 'wait', t0 = 0, last = 0;
-    var SLAMS = [0, 320, 640, 760, 880];  // when TOAST, VOL, 1, . and 2 land (ms after the click)
-    var SHATTER_AFTER = 500;               // how long after the last one it all breaks
+    // timed to toast_opening: when each word starts being said (ms into the sound)
+    var SLAMS = [0, 440, 670, 950, 1290];  // TOAST, VOL, 1, . , 2
+    var BREAK = 1710;                      // the screen breaks
+    var LEAD = 100;                        // how long a slam takes; the words start falling this much before the sound says them
     var RAINBOW = 260;                     // the rainbow flash right before it breaks
+    var RAMP = 420;                        // the glitch keeps growing over this long before it breaks
     var reduceIntro = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     function size() {
       D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
@@ -864,6 +867,7 @@
         return d;
       });
     }
+    if (document.fonts && document.fonts.load) document.fonts.load(FONT.replace('{s}', 100)).then(layout, function () {});
     layout();
 
     function shake(p) {
@@ -875,7 +879,7 @@
     }
     function drawWord(w, el, rainbow) {
       if (el < 0) return;
-      var p = Math.min(1, el / 120), sc = reduceIntro ? 1 : 1 + 2.6 * Math.pow(1 - p, 3), a = Math.min(1, el / 50);
+      var p = Math.min(1, el / LEAD), sc = reduceIntro ? 1 : 1 + 2.6 * Math.pow(1 - p, 3), a = Math.min(1, el / 50);
       x.save();
       x.translate(w.x, w.y); x.rotate(w.rot); x.scale(sc, sc);
       x.globalAlpha = a;
@@ -906,10 +910,12 @@
       x.restore();
     }
     // while a word lands: a glitchy copy behind it, split into colours and torn into shifting slices
-    function drawGlitch(w, el) {
-      if (el < 0 || el > 520 || reduceIntro) return;
-      var k = el < 120 ? 1 : 1 - (el - 120) / 400;            // full on impact, then calms down
-      var fs = w.fs, sc = 1 + 2.6 * Math.pow(1 - Math.min(1, el / 120), 3);
+    function drawGlitch(w, el, boost) {
+      if (el < 0 || reduceIntro) return;
+      var k = el > 520 ? 0 : (el < LEAD ? 1 : 1 - (el - LEAD) / 420);   // full on impact, then calms down
+      k = Math.max(k, boost || 0);                             // ...unless it's building up to the break
+      if (k <= 0) return;
+      var fs = w.fs, sc = 1 + 2.6 * Math.pow(1 - Math.min(1, el / LEAD), 3);
       x.save();
       x.translate(w.x, w.y); x.rotate(w.rot); x.scale(sc, sc);
       x.font = FONT.replace('{s}', fs.toFixed(0));
@@ -917,14 +923,14 @@
       x.globalCompositeOperation = 'lighter';
       var cols = ['rgba(255,0,60,', 'rgba(0,255,255,', 'rgba(60,80,255,'];
       cols.forEach(function (c) {                              // way-overdone colour split
-        x.fillStyle = c + (0.75 * k).toFixed(2) + ')';
-        x.fillText(w.t, (Math.random() - 0.5) * fs * 0.32 * k, (Math.random() - 0.5) * fs * 0.1 * k);
+        x.fillStyle = c + Math.min(0.9, 0.75 * k).toFixed(2) + ')';
+        x.fillText(w.t, (Math.random() - 0.5) * fs * 0.32 * k, (Math.random() - 0.5) * fs * 0.1 * Math.min(k, 1.5));
       });
-      for (var i = 0; i < 6; i++) {                            // torn horizontal slices sliding sideways
+      for (var i = 0, ns = Math.round(6 + k * 4); i < ns; i++) {   // torn horizontal slices sliding sideways
         var sy = (Math.random() - 0.5) * fs * 0.8, sh = fs * (0.03 + Math.random() * 0.14);
         x.save();
         x.beginPath(); x.rect(-w.w, sy, w.w * 2, sh); x.clip();
-        x.fillStyle = (i % 2 ? 'rgba(255,0,200,' : 'rgba(255,255,255,') + (0.8 * k).toFixed(2) + ')';
+        x.fillStyle = (i % 2 ? 'rgba(255,0,200,' : 'rgba(255,255,255,') + Math.min(0.95, 0.8 * k).toFixed(2) + ')';
         x.fillText(w.t, (Math.random() - 0.5) * fs * 0.7 * k, 0);
         x.restore();
       }
@@ -983,9 +989,10 @@
     function scene(el) {                    // everything before it breaks
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
       drawCracks();
-      var flashFrom = SLAMS[SLAMS.length - 1] + 120 + SHATTER_AFTER - RAINBOW;
+      var flashFrom = BREAK + LEAD - RAINBOW, rampFrom = BREAK + LEAD - RAMP;
+      var boost = el > rampFrom ? Math.pow((el - rampFrom) / RAMP, 2) * 3 : 0;   // bigger and bigger, right up to the break
       var rb = el >= flashFrom ? (el - flashFrom) * 1.6 : null;
-      words.forEach(function (w) { drawGlitch(w, el - w.at); });
+      words.forEach(function (w) { drawGlitch(w, el - w.at, boost); });
       words.forEach(function (w) { drawWord(w, el - w.at, rb); });
     }
     function breakIt() {
@@ -1016,14 +1023,14 @@
       var el = now - t0;
       if (state === 'slam') {
         words.forEach(function (w) {
-          if (!w.hit && el >= w.at + 120) {            // it lands: crack + shake
+          if (!w.hit && el >= w.at + LEAD) {            // it lands: crack + shake
             w.hit = true;
             cracks.push(impactCracks(w));
             shake(w.t === '.' ? 5 : 10);
           }
         });
         scene(el);
-        if (el >= SLAMS[SLAMS.length - 1] + 120 + SHATTER_AFTER) { state = 'fall'; breakIt(); }
+        if (el >= BREAK + LEAD) { state = 'fall'; breakIt(); }
         requestAnimationFrame(frame);
         return;
       }
@@ -1053,8 +1060,11 @@
       if (state !== 'wait') return;
       state = 'slam';
       btn.remove();
-      try { snd.currentTime = 0; snd.play().catch(function () {}); } catch (e) {}
-      var go = function () { layout(); t0 = performance.now(); last = t0; requestAnimationFrame(frame); };
+      try { snd.currentTime = 0; snd.muted = true; snd.play().then(function () { snd.pause(); snd.currentTime = 0; snd.muted = false; }).catch(function () {}); } catch (e) {}   // unlock it on the click
+      var go = function () {
+        layout(); t0 = performance.now(); last = t0; requestAnimationFrame(frame);
+        setTimeout(function () { try { snd.muted = false; snd.currentTime = 0; snd.play().catch(function () {}); } catch (e) {} }, LEAD);   // the sound starts as TOAST lands
+      };
       // make sure the big font is ready so the words don't swap fonts mid-slam
       if (document.fonts && document.fonts.load) Promise.race([document.fonts.load(FONT.replace('{s}', 100)), new Promise(function (r) { setTimeout(r, 400); })]).then(go, go);
       else go();
