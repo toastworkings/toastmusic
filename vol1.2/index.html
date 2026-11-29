@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TOAST VOL.1.2</title>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Geo&family=ZCOOL+KuaiLe&family=Kanit:ital,wght@1,800&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Geo&family=ZCOOL+KuaiLe&family=Kanit:ital,wght@1,800&family=Jockey+One&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <script>
   try { if (localStorage.getItem('toast_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
 </script>
@@ -218,9 +218,38 @@
   #buy-link img { display: block; width: 130px; height: 130px; border-radius: 16px; object-fit: cover; background: var(--btn); }
   #ring { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; }
   #ring.on { opacity: 1; }
+  /* ---- the intro ---- */
+  html.intro-lock, html.intro-lock body { overflow: hidden; }
+  #intro { position: fixed; inset: 0; z-index: 100; background: #000; }
+  #intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #intro-btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 14px 22px;
+    background: #000;
+    color: #fff;
+    border: 2px solid #fff;
+    border-radius: 0;
+    font: 400 16px 'Silkscreen', monospace;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.12s steps(2), background 0.12s steps(2), color 0.12s steps(2);
+    animation: introBlink 1.6s steps(1) infinite;
+  }
+  #intro-btn:hover { background: #fff; color: #000; }
+  #intro-btn:active { transform: translate(-50%, -50%) scale(0.95); }
+  @keyframes introBlink { 0%, 100% { border-color: #fff; } 50% { border-color: #777; } }
+  #intro.gone { display: none; }
 </style>
 </head>
 <body>
+<div id="intro">
+  <canvas id="intro-c"></canvas>
+  <button id="intro-btn" type="button">TOAST VOL.1.2</button>
+</div>
+<script>document.documentElement.classList.add('intro-lock');</script>
 <div id="space" aria-hidden="true"><canvas id="stars" style="width:100%;height:100%;display:block"></canvas></div>
 <canvas id="ring" aria-hidden="true"></canvas>
 <canvas id="glass" aria-hidden="true"></canvas>
@@ -784,6 +813,216 @@
     if (audio.paused) audio.play().catch(function () {}); else audio.pause();
   });
   window.addEventListener('resize', function () { rows.forEach(drawWave); });
+</script>
+
+<script>
+  /* ===== the intro: TOAST / VOL / 1.2 get slapped onto the screen, crack it, then it all shatters ===== */
+  (function () {
+    var box = document.getElementById('intro'), c = document.getElementById('intro-c'), x = c.getContext('2d'), btn = document.getElementById('intro-btn');
+    var W = 0, H = 0, D = 1, words = [], cracks = [], shards = [], snap = null, state = 'wait', t0 = 0, last = 0;
+    var SLAMS = [0, 320, 640, 760, 880];  // when TOAST, VOL, 1, . and 2 land (ms after the click)
+    var SHATTER_AFTER = 500;               // how long after the last one it all breaks
+    var RAINBOW = 260;                     // the rainbow flash right before it breaks
+    var reduceIntro = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function size() {
+      D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      c.width = Math.round(W * D); c.height = Math.round(H * D);
+      x.setTransform(D, 0, 0, D, 0, 0);
+    }
+    size();
+    window.addEventListener('resize', function () { if (state !== 'gone') { size(); layout(); } });
+
+    // the opening sound: toast_opening.wav, or .mp3 if that's what's there
+    var snd = new Audio();
+    snd.preload = 'auto';
+    var exts = ['wav', 'mp3', 'ogg'], ei = 0;
+    snd.addEventListener('error', function () { if (++ei < exts.length) { snd.src = 'toast_opening.' + exts[ei]; } });
+    snd.src = 'toast_opening.' + exts[0];
+
+    var FONT = "400 {s}px 'Jockey One', 'Arial Black', sans-serif";
+    function layout() {
+      x.font = FONT.replace('{s}', 100);
+      var wT = x.measureText('TOAST').width, wV = x.measureText('VOL').width;
+      var w1 = x.measureText('1').width, wd = x.measureText('.').width, w2 = x.measureText('2').width, gap = 6;
+      var fs = Math.min(W * 0.36 / wT, W * 0.24 / wV, W * 0.25 / (w1 + wd + w2 + gap * 2)) * 100;
+      fs = Math.min(fs, H * 0.62);
+      var k = fs / 100, cy = H * 0.5;
+      // 1 . 2 sit together on the right, each slapped on separately
+      var gw = (w1 + wd + w2 + gap * 2) * k, gx = W * 0.83 - gw / 2;
+      var defs = [
+        { t: 'TOAST', x: W * 0.2, y: cy - fs * 0.04, rot: -0.05 },
+        { t: 'VOL', x: W * 0.535, y: cy + fs * 0.03, rot: 0.03 },
+        { t: '1', x: gx + w1 * k / 2, y: cy - fs * 0.02, rot: -0.04 },
+        { t: '.', x: gx + (w1 + gap) * k + wd * k / 2, y: cy + fs * 0.01, rot: 0.06 },
+        { t: '2', x: gx + (w1 + wd + gap * 2) * k + w2 * k / 2, y: cy - fs * 0.01, rot: 0.02 }
+      ];
+      x.font = FONT.replace('{s}', fs.toFixed(0));
+      words = defs.map(function (d, i) {
+        var old = words[i];
+        d.fs = fs; d.at = SLAMS[i]; d.hit = old ? old.hit : false;
+        d.w = x.measureText(d.t).width; d.h = fs * 0.72;
+        return d;
+      });
+    }
+    layout();
+
+    function shake(p) {
+      if (reduceIntro || !box.animate) return;
+      var k = [];
+      for (var i = 0; i < 6; i++) k.push({ transform: 'translate(' + ((Math.random() - 0.5) * 2 * p).toFixed(1) + 'px,' + ((Math.random() - 0.5) * 2 * p).toFixed(1) + 'px)' });
+      k.push({ transform: 'none' });
+      box.animate(k, { duration: 220, easing: 'linear' });
+    }
+    function drawWord(w, el, rainbow) {
+      if (el < 0) return;
+      var p = Math.min(1, el / 120), sc = reduceIntro ? 1 : 1 + 2.6 * Math.pow(1 - p, 3), a = Math.min(1, el / 50);
+      x.save();
+      x.translate(w.x, w.y); x.rotate(w.rot); x.scale(sc, sc);
+      x.globalAlpha = a;
+      x.font = FONT.replace('{s}', w.fs.toFixed(0));
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      if (rainbow != null) {                                  // the rainbow flash
+        var gr = x.createLinearGradient(-w.w / 2, 0, w.w / 2, 0);
+        for (var i = 0; i <= 6; i++) gr.addColorStop(i / 6, 'hsl(' + ((rainbow + i * 60) % 360) + ',100%,62%)');
+        x.fillStyle = gr;
+        x.shadowColor = 'hsl(' + (rainbow % 360) + ',100%,60%)'; x.shadowBlur = 50;
+      } else {
+        x.fillStyle = '#fff';
+        if (p >= 1) { x.shadowColor = 'rgba(255,255,255,0.5)'; x.shadowBlur = 34; }
+      }
+      x.fillText(w.t, 0, 1);
+      x.restore();
+    }
+    // the cracks start at the edges of the letters and run outwards, like the glass gave way where they hit
+    function impactCracks(w) {
+      var lines = [], cosr = Math.cos(w.rot), sinr = Math.sin(w.rot);
+      var hw = w.w / 2 * 0.96, hh = w.h / 2, n = Math.max(10, Math.round((w.w + w.h) / 28));
+      var per = 2 * (hw * 2 + hh * 2);
+      for (var i = 0; i < n; i++) {
+        var d = (i + Math.random() * 0.6) / n * per, px, py;       // a point on the edge of the word
+        if (d < hw * 2) { px = -hw + d; py = -hh; }
+        else if ((d -= hw * 2) < hh * 2) { px = hw; py = -hh + d; }
+        else if ((d -= hh * 2) < hw * 2) { px = hw - d; py = hh; }
+        else { d -= hw * 2; px = -hw; py = hh - d; }
+        var sx = w.x + px * cosr - py * sinr, sy = w.y + px * sinr + py * cosr;
+        var ang = Math.atan2(py * 1.6, px) + w.rot + (Math.random() - 0.5) * 0.7;
+        var len = w.fs * (0.25 + Math.random() * Math.random() * 1.1), pts = [[sx, sy]], cx = sx, cy = sy, gone = 0;
+        while (gone < len) {
+          var st = 8 + Math.random() * 18;
+          ang += (Math.random() - 0.5) * 0.5;
+          cx += Math.cos(ang) * st; cy += Math.sin(ang) * st; gone += st;
+          pts.push([cx, cy]);
+          if (Math.random() < 0.16 && gone > 20) {
+            var ba = ang + (Math.random() < 0.5 ? 1 : -1) * (0.5 + Math.random() * 0.6), bx = cx, by = cy, br = [[cx, cy]];
+            for (var q = 0; q < 3; q++) { ba += (Math.random() - 0.5) * 0.4; bx += Math.cos(ba) * (7 + Math.random() * 12); by += Math.sin(ba) * (7 + Math.random() * 12); br.push([bx, by]); }
+            lines.push({ pts: br, delay: gone / len * 0.6 });
+          }
+        }
+        lines.push({ pts: pts, delay: 0 });
+        // little chips knocked out right at the edge
+        if (Math.random() < 0.5) {
+          var ca = ang + 1.6, chip = [[sx, sy], [sx + Math.cos(ca) * 9, sy + Math.sin(ca) * 9], [sx + Math.cos(ang) * 14, sy + Math.sin(ang) * 14]];
+          lines.push({ pts: chip, delay: 0 });
+        }
+      }
+      return { lines: lines, born: performance.now() };
+    }
+    function drawCracks() {
+      x.lineJoin = 'round'; x.lineCap = 'round';
+      var now = performance.now();
+      cracks.forEach(function (cr) {
+        var grow = Math.min(1, (now - cr.born) / 170);           // shoots out from the letters
+        x.beginPath();
+        cr.lines.forEach(function (l) {
+          var g2 = Math.max(0, (grow - l.delay) / (1 - l.delay)), m = Math.max(1, Math.ceil(g2 * (l.pts.length - 1)));
+          if (g2 <= 0) return;
+          x.moveTo(l.pts[0][0], l.pts[0][1]);
+          for (var i = 1; i <= m && i < l.pts.length; i++) x.lineTo(l.pts[i][0], l.pts[i][1]);
+        });
+        x.strokeStyle = 'rgba(255,255,255,0.88)'; x.lineWidth = 1.5; x.stroke();
+        x.strokeStyle = 'rgba(170,200,255,0.18)'; x.lineWidth = 4.5; x.stroke();
+      });
+    }
+    function scene(el) {                    // everything before it breaks
+      x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+      drawCracks();
+      var flashFrom = SLAMS[SLAMS.length - 1] + 120 + SHATTER_AFTER - RAINBOW;
+      var rb = el >= flashFrom ? (el - flashFrom) * 1.6 : null;
+      words.forEach(function (w) { drawWord(w, el - w.at, rb); });
+    }
+    function breakIt() {
+      // freeze the screen into a picture, then cut that picture into falling pieces
+      snap = document.createElement('canvas');
+      snap.width = c.width; snap.height = c.height;
+      snap.getContext('2d').drawImage(c, 0, 0);
+      var cx = W / 2, cy = H / 2, maxR = Math.hypot(W, H) / 2 + 60;
+      var rings = [0, 60, 150, 270, 430, 640, 900, 1250, 1700, 2400].filter(function (v, i, a) { return v < maxR || (i && a[i - 1] < maxR); });
+      rings[rings.length - 1] = Math.max(rings[rings.length - 1], maxR * 1.2);
+      var SEG = 18, angs = [];
+      for (var a = 0; a < SEG; a++) angs.push(a / SEG * 6.2832 + (Math.random() - 0.5) * 0.22);
+      var P = rings.map(function (rr, ri) { return angs.map(function (an) { var j = ri ? rr * (1 + (Math.random() - 0.5) * 0.2) : 0; return [cx + Math.cos(an) * j, cy + Math.sin(an) * j]; }); });
+      for (var ri = 0; ri < rings.length - 1; ri++) for (var ai = 0; ai < SEG; ai++) {
+        var n = (ai + 1) % SEG, poly = ri === 0 ? [P[0][0], P[1][ai], P[1][n]] : [P[ri][ai], P[ri + 1][ai], P[ri + 1][n], P[ri][n]];
+        var mx = 0, my = 0; poly.forEach(function (p) { mx += p[0]; my += p[1]; }); mx /= poly.length; my /= poly.length;
+        var dist = Math.hypot(mx - cx, my - cy), dir = Math.atan2(my - cy, mx - cx);
+        shards.push({ ox: mx, oy: my, x: mx, y: my, rot: 0, poly: poly,
+          vx: Math.cos(dir) * (120 + Math.random() * 260), vy: Math.sin(dir) * (80 + Math.random() * 200) - 220,
+          vr: (Math.random() - 0.5) * 5, wait: dist / 3000 + Math.random() * 0.12 });
+      }
+      document.documentElement.classList.remove('intro-lock');
+      box.style.background = 'transparent';
+      shake(14);
+    }
+    function frame(now) {
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+      var el = now - t0;
+      if (state === 'slam') {
+        words.forEach(function (w) {
+          if (!w.hit && el >= w.at + 120) {            // it lands: crack + shake
+            w.hit = true;
+            cracks.push(impactCracks(w));
+            shake(w.t === '.' ? 5 : 10);
+          }
+        });
+        scene(el);
+        if (el >= SLAMS[SLAMS.length - 1] + 120 + SHATTER_AFTER) { state = 'fall'; breakIt(); }
+        requestAnimationFrame(frame);
+        return;
+      }
+      if (state === 'fall') {
+        x.clearRect(0, 0, W, H);
+        for (var i = shards.length - 1; i >= 0; i--) {
+          var s = shards[i];
+          if (s.wait > 0) s.wait -= dt;
+          else { s.vy += 2400 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; }
+          if (s.y - 300 > H) { shards.splice(i, 1); continue; }
+          x.save();
+          x.translate(s.x, s.y); x.rotate(s.rot); x.translate(-s.ox, -s.oy);
+          x.beginPath();
+          s.poly.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); });
+          x.closePath();
+          x.save(); x.clip();
+          x.drawImage(snap, 0, 0, W, H);
+          x.restore();
+          x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1; x.stroke();
+          x.restore();
+        }
+        if (shards.length) requestAnimationFrame(frame);
+        else { state = 'gone'; box.classList.add('gone'); }
+      }
+    }
+    btn.addEventListener('click', function () {
+      if (state !== 'wait') return;
+      state = 'slam';
+      btn.remove();
+      try { snd.currentTime = 0; snd.play().catch(function () {}); } catch (e) {}
+      var go = function () { layout(); t0 = performance.now(); last = t0; requestAnimationFrame(frame); };
+      // make sure the big font is ready so the words don't swap fonts mid-slam
+      if (document.fonts && document.fonts.load) Promise.race([document.fonts.load(FONT.replace('{s}', 100)), new Promise(function (r) { setTimeout(r, 400); })]).then(go, go);
+      else go();
+    });
+    x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  })();
 </script>
 </body>
 </html>
