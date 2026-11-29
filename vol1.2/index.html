@@ -836,7 +836,7 @@
     window.addEventListener('resize', function () { if (state !== 'gone') { size(); layout(); } });
 
     // the opening sound: toast_opening.wav, or .mp3 if that's what's there
-    var snd = new Audio();
+    var snd = new Audio(), sndOn = false;
     snd.preload = 'auto';
     var exts = ['wav', 'mp3', 'ogg'], ei = 0;
     snd.addEventListener('error', function () { if (++ei < exts.length) { snd.src = 'toast_opening.' + exts[ei]; } });
@@ -889,19 +889,7 @@
         var gr = x.createLinearGradient(-w.w / 2, 0, w.w / 2, 0);
         for (var i = 0; i <= 6; i++) gr.addColorStop(i / 6, 'hsl(' + ((rainbow + i * 60) % 360) + ',100%,62%)');
         x.fillStyle = gr;
-        x.globalCompositeOperation = 'lighter';
-        var canBlur = 'filter' in x;
-        [[0.5, 1], [0.28, 1], [0.12, 1], [0.05, 0.9]].forEach(function (b, i) {   // stacked glows, wide to tight = a big bloom
-          if (canBlur) { x.filter = 'blur(' + (w.fs * b[0] * 0.5).toFixed(1) + 'px)'; x.shadowBlur = 0; }
-          else { x.shadowColor = 'hsl(' + ((rainbow + i * 90) % 360) + ',100%,60%)'; x.shadowBlur = w.fs * b[0] * 2; }
-          x.globalAlpha = a * b[1];
-          x.fillText(w.t, 0, 1);
-          if (i < 2) x.fillText(w.t, 0, 1);
-        });
-        if (canBlur) x.filter = 'none';
-        x.globalCompositeOperation = 'source-over';
-        x.globalAlpha = a;
-        x.shadowColor = 'rgba(255,255,255,0.9)'; x.shadowBlur = w.fs * 0.06;
+        x.shadowColor = 'rgba(255,255,255,0.9)'; x.shadowBlur = 12;
       } else {
         x.fillStyle = '#fff';
         if (p >= 1) { x.shadowColor = 'rgba(255,255,255,0.5)'; x.shadowBlur = 34; }
@@ -986,6 +974,39 @@
         x.strokeStyle = 'rgba(170,200,255,0.18)'; x.lineWidth = 4.5; x.stroke();
       });
     }
+    // bloom: the words drawn tiny and blurred, then stretched back over the screen = a big soft glow for very little work
+    var blooms = [[8, 2, 1.0], [22, 2, 0.8]].map(function (b) { var cv = document.createElement('canvas'); return { c: cv, g: cv.getContext('2d'), S: b[0], blur: b[1], a: b[2] }; });
+    function bloom(t, hue) {
+      var k = Math.min(1, t / 60);                               // swells in fast
+      blooms.forEach(function (B) {
+        var bw = Math.ceil(W / B.S) + 4, bh = Math.ceil(H / B.S) + 4, g = B.g;
+        if (B.c.width !== bw || B.c.height !== bh) { B.c.width = bw; B.c.height = bh; }
+        g.setTransform(1, 0, 0, 1, 0, 0);
+        g.clearRect(0, 0, bw, bh);
+        if ('filter' in g) g.filter = 'blur(' + B.blur + 'px)';
+        g.setTransform(1 / B.S, 0, 0, 1 / B.S, 2, 2);
+        words.forEach(function (w) {
+          g.save();
+          g.translate(w.x, w.y); g.rotate(w.rot);
+          g.font = FONT.replace('{s}', w.fs.toFixed(0));
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          var gr = g.createLinearGradient(-w.w / 2, 0, w.w / 2, 0);
+          for (var i = 0; i <= 6; i++) gr.addColorStop(i / 6, 'hsl(' + ((hue + i * 60) % 360) + ',100%,60%)');
+          g.fillStyle = gr;
+          g.fillText(w.t, 0, 1);
+          g.restore();
+        });
+        if ('filter' in g) g.filter = 'none';
+        x.save();
+        x.globalCompositeOperation = 'lighter';
+        x.imageSmoothingEnabled = true;
+        x.imageSmoothingQuality = 'high';
+        x.globalAlpha = B.a * k;
+        x.drawImage(B.c, -2 * B.S, -2 * B.S, bw * B.S, bh * B.S);
+        x.drawImage(B.c, -2 * B.S, -2 * B.S, bw * B.S, bh * B.S);   // twice = brighter
+        x.restore();
+      });
+    }
     function scene(el) {                    // everything before it breaks
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
       drawCracks();
@@ -994,6 +1015,7 @@
       var rb = el >= flashFrom ? (el - flashFrom) * 1.6 : null;
       words.forEach(function (w) { drawGlitch(w, el - w.at, boost); });
       words.forEach(function (w) { drawWord(w, el - w.at, rb); });
+      if (rb != null) bloom(el - flashFrom, rb);
     }
     function breakIt() {
       // freeze the screen into a picture, then cut that picture into falling pieces
@@ -1010,7 +1032,14 @@
         var n = (ai + 1) % SEG, poly = ri === 0 ? [P[0][0], P[1][ai], P[1][n]] : [P[ri][ai], P[ri + 1][ai], P[ri + 1][n], P[ri][n]];
         var mx = 0, my = 0; poly.forEach(function (p) { mx += p[0]; my += p[1]; }); mx /= poly.length; my /= poly.length;
         var dist = Math.hypot(mx - cx, my - cy), dir = Math.atan2(my - cy, mx - cx);
-        shards.push({ ox: mx, oy: my, x: mx, y: my, rot: 0, poly: poly,
+        var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        poly.forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); });
+        x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0)); x1 = Math.min(W, Math.ceil(x1)); y1 = Math.min(H, Math.ceil(y1));
+        if (x1 - x0 < 2 || y1 - y0 < 2) continue;                // off screen: nothing to show
+        var path = new Path2D();                                // the piece's outline, around its own middle
+        poly.forEach(function (p, q) { if (q) path.lineTo(p[0] - mx, p[1] - my); else path.moveTo(p[0] - mx, p[1] - my); });
+        path.closePath();
+        shards.push({ path: path, x0: x0, y0: y0, bx: x0 - mx, by: y0 - my, bw: x1 - x0, bh: y1 - y0, ox: mx, oy: my, x: mx, y: my, rot: 0,
           vx: Math.cos(dir) * (120 + Math.random() * 260), vy: Math.sin(dir) * (80 + Math.random() * 200) - 220,
           vr: (Math.random() - 0.5) * 5, wait: dist / 3000 + Math.random() * 0.12 });
       }
@@ -1021,6 +1050,7 @@
     function frame(now) {
       var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       var el = now - t0;
+      if (sndOn && !snd.paused && snd.currentTime > 0) el = snd.currentTime * 1000 + LEAD;   // the sound is the clock
       if (state === 'slam') {
         words.forEach(function (w) {
           if (!w.hit && el >= w.at + LEAD) {            // it lands: crack + shake
@@ -1042,14 +1072,10 @@
           else { s.vy += 2400 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt; }
           if (s.y - 300 > H) { shards.splice(i, 1); continue; }
           x.save();
-          x.translate(s.x, s.y); x.rotate(s.rot); x.translate(-s.ox, -s.oy);
-          x.beginPath();
-          s.poly.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); });
-          x.closePath();
-          x.save(); x.clip();
-          x.drawImage(snap, 0, 0, W, H);
-          x.restore();
-          x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1; x.stroke();
+          x.translate(s.x, s.y); x.rotate(s.rot);
+          x.clip(s.path);
+          x.drawImage(snap, s.x0 * D, s.y0 * D, s.bw * D, s.bh * D, s.bx, s.by, s.bw, s.bh);   // only this piece's part of the picture
+          x.strokeStyle = 'rgba(255,255,255,0.35)'; x.lineWidth = 1; x.stroke(s.path);
           x.restore();
         }
         if (shards.length) requestAnimationFrame(frame);
@@ -1063,7 +1089,7 @@
       try { snd.currentTime = 0; snd.muted = true; snd.play().then(function () { snd.pause(); snd.currentTime = 0; snd.muted = false; }).catch(function () {}); } catch (e) {}   // unlock it on the click
       var go = function () {
         layout(); t0 = performance.now(); last = t0; requestAnimationFrame(frame);
-        setTimeout(function () { try { snd.muted = false; snd.currentTime = 0; snd.play().catch(function () {}); } catch (e) {} }, LEAD);   // the sound starts as TOAST lands
+        setTimeout(function () { try { snd.muted = false; snd.currentTime = 0; snd.play().then(function () { sndOn = true; }).catch(function () {}); } catch (e) {} }, LEAD);   // the sound starts as TOAST lands
       };
       // make sure the big font is ready so the words don't swap fonts mid-slam
       if (document.fonts && document.fonts.load) Promise.race([document.fonts.load(FONT.replace('{s}', 100)), new Promise(function (r) { setTimeout(r, 400); })]).then(go, go);
