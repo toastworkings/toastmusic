@@ -412,7 +412,7 @@
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       var src = actx.createMediaElementSource(audio), split = actx.createChannelSplitter(2);
       anL = actx.createAnalyser(); anR = actx.createAnalyser();
-      anV = actx.createAnalyser(); anV.fftSize = 2048; anV.smoothingTimeConstant = 0.78; src.connect(anV); vBins = new Uint8Array(anV.frequencyBinCount);
+      anV = actx.createAnalyser(); anV.fftSize = 2048; anV.smoothingTimeConstant = 0.35; src.connect(anV); vBins = new Uint8Array(anV.frequencyBinCount);
       anL.fftSize = anR.fftSize = 1024;
       src.connect(actx.destination);
       src.connect(split); split.connect(anL, 0); split.connect(anR, 1);
@@ -468,7 +468,7 @@
   /* ---- the circular visualizer behind the samples: three colour rings that wobble with the sound ---- */
   var ringC = document.getElementById('ring'), rc = ringC.getContext('2d');
   var anV = null, vBins = null, ringOn = false, ringRaf = 0, ringOff = 0, rLast = 0, rT = 0;
-  var bands = [0, 0, 0, 0, 0, 0, 0, 0], BAND_EDGES = [30, 60, 120, 250, 500, 1000, 2500, 6000, 14000];
+  var punch = 0, prevBassR = 0, spin = 0, bands = [0, 0, 0, 0, 0, 0, 0, 0], BAND_EDGES = [30, 60, 120, 250, 500, 1000, 2500, 6000, 14000];
   function ringSet(on) {
     if (on === ringOn) return;
     ringOn = on;
@@ -483,14 +483,19 @@
     for (var b = 0; b < bands.length; b++) {
       var i0 = Math.max(1, Math.floor(BAND_EDGES[b] / hz)), i1 = Math.max(i0 + 1, Math.floor(BAND_EDGES[b + 1] / hz)), m = 0;
       for (var i = i0; i < i1 && i < vBins.length; i++) m = Math.max(m, vBins[i]);
-      var v = Math.pow(m / 255, 1.6);
-      bands[b] = v > bands[b] ? bands[b] * 0.4 + v * 0.6 : bands[b] * 0.86 + v * 0.14;
+      var v = Math.pow(m / 255, 1.25);
+      bands[b] = v > bands[b] ? v : bands[b] * 0.72 + v * 0.28;   // jumps up instantly, drops fast
     }
+    // a hit: how much the bass just jumped
+    var bNow = (bands[0] + bands[1] + bands[2]) / 3;
+    if (bNow - prevBassR > 0.06) punch = Math.min(1, punch + (bNow - prevBassR) * 3.2);
+    prevBassR = bNow;
   }
   function ringLoop(now) {
     var dt = Math.min(0.05, (now - rLast) / 1000 || 0.016); rLast = now;
-    if (!reduce) rT += dt;
     readBands();
+    punch *= Math.pow(0.0025, dt);                       // the hit fades in about a fifth of a second
+    if (!reduce) { rT += dt * (1 + punch * 4); spin += dt * (0.15 + punch * 1.5); }
     var d = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
     if (ringC.width !== Math.round(W * d) || ringC.height !== Math.round(H * d)) { ringC.width = Math.round(W * d); ringC.height = Math.round(H * d); }
     rc.setTransform(d, 0, 0, d, 0, 0);
@@ -500,10 +505,10 @@
     var bass = (bands[0] + bands[1] + bands[2]) / 3, energy = 0;
     for (var q = 0; q < bands.length; q++) energy += bands[q] / bands.length;
     var cx = W / 2, cy = H / 2, S = Math.min(W, H);
-    var R0 = S * 0.13 * (1 + bass * 0.06), LINES = 36, GAP = S * 0.0055, N = 150;
+    var R0 = S * 0.13 * (1 + bass * 0.1 + punch * 0.18), LINES = 36, GAP = S * 0.0055, N = 150;
     // the soft purple glow behind everything
     var glow = rc.createRadialGradient(cx, cy, R0 * 0.8, cx, cy, R0 * 3.4);
-    glow.addColorStop(0, light ? 'rgba(170,60,255,0.28)' : 'rgba(150,40,255,' + (0.35 + energy * 0.3).toFixed(2) + ')');
+    glow.addColorStop(0, light ? 'rgba(170,60,255,' + (0.25 + punch * 0.3).toFixed(2) + ')' : 'rgba(150,40,255,' + Math.min(0.95, 0.3 + energy * 0.45 + punch * 0.4).toFixed(2) + ')');
     glow.addColorStop(0.5, light ? 'rgba(60,140,255,0.12)' : 'rgba(60,40,200,0.16)');
     glow.addColorStop(1, 'rgba(0,0,0,0)');
     rc.fillStyle = glow;
@@ -511,24 +516,24 @@
     // a colour wheel: magenta, purple, blue, cyan all the way round
     var paint;
     if (rc.createConicGradient) {
-      paint = rc.createConicGradient(rT * 0.15, cx, cy);
+      paint = rc.createConicGradient(spin, cx, cy);
       ['#ff2bd6', '#9b30ff', '#2d6bff', '#19d3ff', '#7a3cff', '#ff2bd6'].forEach(function (c, i, a) { paint.addColorStop(i / (a.length - 1), c); });
     } else paint = '#b04bff';
     rc.globalCompositeOperation = light ? 'source-over' : 'lighter';
     rc.strokeStyle = paint;
     rc.lineWidth = 1;
     for (var j = LINES; j >= 1; j--) {                      // thin contour lines, the outer ones bend the most
-      var f = j / LINES, amp = Math.pow(f, 1.35) * R0 * (0.25 + energy * 1.1);
+      var f = j / LINES, amp = Math.pow(f, 1.2) * R0 * (0.18 + energy * 1.9 + punch * 1.2);
       rc.globalAlpha = (light ? 0.75 : 0.9) * Math.pow(1 - f, 0.7) + 0.06;
       rc.beginPath();
       for (var i = 0; i <= N; i++) {
-        var th = i / N * 6.2832, lag = f * 0.9, k = 0;      // outer lines trail a little behind, so the shapes ripple outwards
-        k += (0.35 + bands[1] * 1.0) * Math.sin(3 * th + rT * 0.5 - lag);
-        k += (0.25 + bands[2] * 0.9) * Math.sin(5 * th - rT * 0.7 + lag * 1.3);
-        k += bands[3] * 0.7 * Math.sin(4 * th + rT * 0.9 - lag);
-        k += bands[4] * 0.5 * Math.sin(7 * th - rT * 1.2 + lag);
-        k += bands[5] * 0.35 * Math.sin(9 * th + rT * 1.6 - lag * 2);
-        k += bands[7] * 0.25 * Math.sin(13 * th - rT * 2.1);
+        var th = i / N * 6.2832, lag = f * (0.9 + punch * 1.5), k = 0;      // outer lines trail a little behind, so the shapes ripple outwards
+        k += (0.3 + bands[1] * 1.5) * Math.sin(3 * th + rT * 0.5 - lag);
+        k += (0.2 + bands[2] * 1.3) * Math.sin(5 * th - rT * 0.7 + lag * 1.3);
+        k += bands[3] * 1.1 * Math.sin(4 * th + rT * 0.9 - lag);
+        k += bands[4] * 0.9 * Math.sin(7 * th - rT * 1.2 + lag);
+        k += bands[5] * 0.7 * Math.sin(9 * th + rT * 1.6 - lag * 2);
+        k += bands[7] * 0.5 * Math.sin(13 * th - rT * 2.1);
         var rr = R0 * 1.06 + j * GAP + amp * (0.55 + 0.45 * k);
         var x = cx + Math.cos(th) * rr, y = cy + Math.sin(th) * rr;
         if (i) rc.lineTo(x, y); else rc.moveTo(x, y);
@@ -542,7 +547,7 @@
     rc.beginPath(); rc.arc(cx, cy, R0, 0, 6.2832);
     rc.fillStyle = light ? '#ffffff' : '#050508';
     rc.shadowColor = light ? 'rgba(140,60,255,0.35)' : 'rgba(170,60,255,0.6)';
-    rc.shadowBlur = 28;
+    rc.shadowBlur = 28 + punch * 40;
     rc.fill();
     rc.shadowBlur = 0;
     rc.lineWidth = Math.max(3, R0 * 0.045);
