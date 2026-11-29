@@ -636,7 +636,7 @@
   /* ---- kicks + snares: the background cracks like a window ---- */
   var glass = document.getElementById('glass'), g = glass.getContext('2d');
   var cracks = [], shards = [], chain = 0, lastHit = 0, glassRaf = 0, gLast = 0, wrapEl = document.querySelector('.wrap');
-  var BREAK_AT = 10;
+  var BREAK_AT = 30;                                           // hits in a row before the whole thing shatters
   function sizeGlass() {
     var d = Math.min(2, window.devicePixelRatio || 1);
     glass.width = Math.round(innerWidth * d); glass.height = Math.round(innerHeight * d);
@@ -681,19 +681,22 @@
   function crackHit(r) {
     var now = performance.now();
     chain = (now - lastHit < 1000) ? chain + 1 : 1;               // hits less than a second apart build up
+    if (chain === 1) cracks = [];                                 // a fresh start
     lastHit = now;
     if (glass.width !== Math.round(innerWidth * Math.min(2, window.devicePixelRatio || 1))) sizeGlass();
     if (chain >= BREAK_AT) { chain = 0; shatter(); return; }
     var b = r.el.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     var x = chain === 1 ? b.left + Math.random() * b.width : Math.random() * W;
     var y = chain === 1 ? b.top + b.height / 2 : Math.random() * H;
-    cracks.push(makeCrack(x, y, 70 + chain * 38 + Math.random() * 40));
-    if (cracks.length > 14) cracks.shift();
-    shake(chain);
+    cracks.push(makeCrack(x, y, 60 + chain * 16 + Math.random() * 40));
+    if (cracks.length > 30) cracks.shift();
+    shake(chain / 3);
     if (!glassRaf) glassRaf = requestAnimationFrame(glassLoop);
   }
+  function heat() { return Math.min(1, chain / BREAK_AT); }   // 0 = one little crack, 1 = about to break
   function strokeLines(lines, alpha) {
     var light = isLight();
+    alpha *= 0.22 + 0.78 * heat();                                // faint at first, stronger the more there are
     g.strokeStyle = light ? 'rgba(20,20,26,' + (0.75 * alpha) + ')' : 'rgba(255,255,255,' + (0.8 * alpha) + ')';
     g.lineWidth = 1.1;
     g.lineJoin = 'round';
@@ -704,12 +707,35 @@
     g.lineWidth = 3;
     g.stroke();
   }
+  var gb = document.createElement('canvas'), gbx = gb.getContext('2d');
+  function crackBloom(k) {
+    var S = 6, bw = Math.ceil(innerWidth / S), bh = Math.ceil(innerHeight / S);
+    if (gb.width !== bw || gb.height !== bh) { gb.width = bw; gb.height = bh; }
+    gbx.setTransform(1, 0, 0, 1, 0, 0);
+    gbx.clearRect(0, 0, bw, bh);
+    if ('filter' in gbx) gbx.filter = 'blur(2px)';
+    gbx.drawImage(glass, 0, 0, bw, bh);                            // the cracks, shrunk and blurred
+    if ('filter' in gbx) gbx.filter = 'none';
+    var light = isLight();
+    g.save();
+    g.globalCompositeOperation = light ? 'source-over' : 'lighter';
+    g.imageSmoothingEnabled = true;
+    g.globalAlpha = Math.min(1, k * (light ? 0.6 : 1.4));
+    g.drawImage(gb, 0, 0, innerWidth, innerHeight);
+    if (!light && k > 0.5) g.drawImage(gb, 0, 0, innerWidth, innerHeight);
+    g.restore();
+  }
   function glassLoop(now) {
     var dt = Math.min(0.05, (now - gLast) / 1000 || 0.016); gLast = now;
     g.clearRect(0, 0, innerWidth, innerHeight);
     var age = performance.now() - lastHit, alpha = age < 1000 ? 1 : Math.max(0, 1 - (age - 1000) / 500);
     if (alpha <= 0) { cracks = []; }
-    else { var grow = Math.min(1, age / 90); cracks.forEach(function (c, i) { strokeLines(c.lines, alpha * (i === cracks.length - 1 ? grow : 1)); }); }
+    else {
+      var grow = Math.min(1, age / 90);
+      cracks.forEach(function (c, i) { strokeLines(c.lines, alpha * (i === cracks.length - 1 ? grow : 1)); });
+      var h = heat();
+      if (h > 0.12) crackBloom(alpha * (h - 0.12) / 0.88);          // the more cracks, the more they glow
+    }
     for (var i = shards.length - 1; i >= 0; i--) {
       var s = shards[i];
       if (s.wait > 0) { s.wait -= dt; }
