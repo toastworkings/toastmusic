@@ -881,16 +881,53 @@
       x.globalAlpha = a;
       x.font = FONT.replace('{s}', w.fs.toFixed(0));
       x.textAlign = 'center'; x.textBaseline = 'middle';
-      if (rainbow != null) {                                  // the rainbow flash
+      if (rainbow != null) {                                  // the rainbow flash, with a big bloom
         var gr = x.createLinearGradient(-w.w / 2, 0, w.w / 2, 0);
         for (var i = 0; i <= 6; i++) gr.addColorStop(i / 6, 'hsl(' + ((rainbow + i * 60) % 360) + ',100%,62%)');
         x.fillStyle = gr;
-        x.shadowColor = 'hsl(' + (rainbow % 360) + ',100%,60%)'; x.shadowBlur = 50;
+        x.globalCompositeOperation = 'lighter';
+        var canBlur = 'filter' in x;
+        [[0.5, 1], [0.28, 1], [0.12, 1], [0.05, 0.9]].forEach(function (b, i) {   // stacked glows, wide to tight = a big bloom
+          if (canBlur) { x.filter = 'blur(' + (w.fs * b[0] * 0.5).toFixed(1) + 'px)'; x.shadowBlur = 0; }
+          else { x.shadowColor = 'hsl(' + ((rainbow + i * 90) % 360) + ',100%,60%)'; x.shadowBlur = w.fs * b[0] * 2; }
+          x.globalAlpha = a * b[1];
+          x.fillText(w.t, 0, 1);
+          if (i < 2) x.fillText(w.t, 0, 1);
+        });
+        if (canBlur) x.filter = 'none';
+        x.globalCompositeOperation = 'source-over';
+        x.globalAlpha = a;
+        x.shadowColor = 'rgba(255,255,255,0.9)'; x.shadowBlur = w.fs * 0.06;
       } else {
         x.fillStyle = '#fff';
         if (p >= 1) { x.shadowColor = 'rgba(255,255,255,0.5)'; x.shadowBlur = 34; }
       }
       x.fillText(w.t, 0, 1);
+      x.restore();
+    }
+    // while a word lands: a glitchy copy behind it, split into colours and torn into shifting slices
+    function drawGlitch(w, el) {
+      if (el < 0 || el > 520 || reduceIntro) return;
+      var k = el < 120 ? 1 : 1 - (el - 120) / 400;            // full on impact, then calms down
+      var fs = w.fs, sc = 1 + 2.6 * Math.pow(1 - Math.min(1, el / 120), 3);
+      x.save();
+      x.translate(w.x, w.y); x.rotate(w.rot); x.scale(sc, sc);
+      x.font = FONT.replace('{s}', fs.toFixed(0));
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.globalCompositeOperation = 'lighter';
+      var cols = ['rgba(255,0,60,', 'rgba(0,255,255,', 'rgba(60,80,255,'];
+      cols.forEach(function (c) {                              // way-overdone colour split
+        x.fillStyle = c + (0.75 * k).toFixed(2) + ')';
+        x.fillText(w.t, (Math.random() - 0.5) * fs * 0.32 * k, (Math.random() - 0.5) * fs * 0.1 * k);
+      });
+      for (var i = 0; i < 6; i++) {                            // torn horizontal slices sliding sideways
+        var sy = (Math.random() - 0.5) * fs * 0.8, sh = fs * (0.03 + Math.random() * 0.14);
+        x.save();
+        x.beginPath(); x.rect(-w.w, sy, w.w * 2, sh); x.clip();
+        x.fillStyle = (i % 2 ? 'rgba(255,0,200,' : 'rgba(255,255,255,') + (0.8 * k).toFixed(2) + ')';
+        x.fillText(w.t, (Math.random() - 0.5) * fs * 0.7 * k, 0);
+        x.restore();
+      }
       x.restore();
     }
     // the cracks start at the edges of the letters and run outwards, like the glass gave way where they hit
@@ -948,6 +985,7 @@
       drawCracks();
       var flashFrom = SLAMS[SLAMS.length - 1] + 120 + SHATTER_AFTER - RAINBOW;
       var rb = el >= flashFrom ? (el - flashFrom) * 1.6 : null;
+      words.forEach(function (w) { drawGlitch(w, el - w.at); });
       words.forEach(function (w) { drawWord(w, el - w.at, rb); });
     }
     function breakIt() {
