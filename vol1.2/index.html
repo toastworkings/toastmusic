@@ -238,7 +238,26 @@
     transition: transform 0.12s steps(2), background 0.12s steps(2), color 0.12s steps(2);
     animation: introBlink 1.6s steps(1) infinite;
   }
-  #intro-btn:hover { background: #fff; color: #000; }
+  #intro-btn:hover:not(:disabled) { background: #fff; color: #000; }
+  #intro-btn:disabled { opacity: 0; pointer-events: none; animation: none; }
+  #intro-btn.ready { animation: introBtnIn 0.35s steps(4) both, introBlink 1.6s steps(1) 0.35s infinite; }
+  @keyframes introBtnIn { from { opacity: 0; } to { opacity: 1; } }
+  #loader {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 220px;
+    transform: translate(-50%, -50%);
+    font: 400 12px 'Silkscreen', monospace;
+    letter-spacing: 3px;
+    color: #fff;
+    text-align: center;
+    transition: opacity 0.3s ease;
+  }
+  #loader.done { opacity: 0; }
+  #loader-txt { margin-bottom: 10px; }
+  #loader-bar { height: 16px; padding: 2px; border: 2px solid #fff; box-sizing: border-box; }
+  #loader-fill { display: block; height: 100%; width: 0; background: #fff; }
   #intro-btn:active { transform: translate(-50%, -50%) scale(0.95); }
   @keyframes introBlink { 0%, 100% { border-color: #fff; } 50% { border-color: #777; } }
   #intro.gone { display: none; }
@@ -247,7 +266,11 @@
 <body>
 <div id="intro">
   <canvas id="intro-c"></canvas>
-  <button id="intro-btn" type="button">TOAST VOL.1.2</button>
+  <div id="loader" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div id="loader-txt">LOADING</div>
+    <div id="loader-bar"><i id="loader-fill"></i></div>
+  </div>
+  <button id="intro-btn" type="button" disabled>TOAST VOL.1.2</button>
 </div>
 <script>document.documentElement.classList.add('intro-lock');</script>
 <div id="space" aria-hidden="true"><canvas id="stars" style="width:100%;height:100%;display:block"></canvas></div>
@@ -864,11 +887,75 @@
     // the opening sound: toast_opening.wav, or .mp3 if that's what's there
     var snd = new Audio(), sndOn = false;
     snd.preload = 'auto';
-    var exts = ['wav', 'mp3', 'ogg'], ei = 0;
-    snd.addEventListener('error', function () { if (++ei < exts.length) { snd.src = 'toast_opening.' + exts[ei]; } });
-    snd.src = 'toast_opening.' + exts[0];
+
+    /* ---- loading: the button only shows up once the sound, the fonts and the page are all in ---- */
+    var fill = document.getElementById('loader-fill'), loader = document.getElementById('loader');
+    var part = { snd: 0, fonts: 0, page: 0 }, WEIGHT = { snd: 0.7, fonts: 0.15, page: 0.15 }, shown = 0, ready = false;
+    function progress() {
+      var p = 0; for (var k in part) p += part[k] * WEIGHT[k];
+      return p;
+    }
+    (function barLoop() {
+      if (ready) return;
+      var target = progress();
+      shown += (target - shown) * 0.2;                            // glides instead of jumping
+      fill.style.width = (shown * 100).toFixed(1) + '%';
+      loader.setAttribute('aria-valuenow', Math.round(shown * 100));
+      if (target >= 1 && shown > 0.985) return finishLoading();
+      requestAnimationFrame(barLoop);
+    })();
+    function finishLoading() {
+      if (ready) return;
+      ready = true;
+      fill.style.width = '100%';
+      setTimeout(function () {
+        loader.classList.add('done');
+        btn.disabled = false;
+        btn.classList.add('ready');
+        setTimeout(function () { loader.remove(); }, 350);
+      }, 180);
+    }
+    // the sound: download it fully (that's the part that moves the bar), then play it from memory
+    var exts = ['wav', 'mp3', 'ogg'];
+    function loadSound(i) {
+      if (i >= exts.length) { part.snd = 1; return; }             // no sound file found: carry on without it
+      var url = 'toast_opening.' + exts[i];
+      fetch(url).then(function (res) {
+        if (!res.ok) throw new Error('missing');
+        var total = +res.headers.get('content-length') || 0;
+        if (!res.body || !res.body.getReader || !total) return res.blob();
+        var reader = res.body.getReader(), got = 0, chunks = [];
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) return new Blob(chunks, { type: res.headers.get('content-type') || '' });
+            chunks.push(r.value); got += r.value.length;
+            part.snd = Math.min(0.98, got / total);
+            return pump();
+          });
+        }
+        return pump();
+      }).then(function (blob) {
+        snd.src = URL.createObjectURL(blob);
+        var done = function () { part.snd = 1; };
+        snd.addEventListener('canplaythrough', done, { once: true });
+        snd.addEventListener('error', done, { once: true });
+        snd.load();
+        setTimeout(done, 2500);
+      }).catch(function () { loadSound(i + 1); });
+    }
+    loadSound(0);
+    // the intro font
+    if (document.fonts && document.fonts.load) {
+      Promise.race([document.fonts.load("400 100px 'Jockey One'"), new Promise(function (r) { setTimeout(r, 5000); })]).then(function () { part.fonts = 1; }, function () { part.fonts = 1; });
+    } else part.fonts = 1;
+    // the rest of the page
+    if (document.readyState === 'complete') part.page = 1;
+    else window.addEventListener('load', function () { part.page = 1; });
+    // never get stuck: after 15 seconds the button shows up anyway
+    setTimeout(function () { for (var k in part) part[k] = 1; }, 15000);
 
     var FONT = "400 {s}px 'Jockey One', 'Arial Black', sans-serif";
+
     function layout() {
       x.font = FONT.replace('{s}', 100);
       var wT = x.measureText('TOAST').width, wV = x.measureText('VOL').width;
@@ -1109,7 +1196,7 @@
       }
     }
     btn.addEventListener('click', function () {
-      if (state !== 'wait') return;
+      if (state !== 'wait' || !ready) return;
       state = 'slam';
       btn.remove();
       try { snd.currentTime = 0; snd.muted = true; snd.play().then(function () { snd.pause(); snd.currentTime = 0; snd.muted = false; }).catch(function () {}); } catch (e) {}   // unlock it on the click
