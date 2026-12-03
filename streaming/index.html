@@ -68,15 +68,90 @@
     z-index: 0;
     pointer-events: none;
     background: center / cover no-repeat;
-    filter: blur(60px) saturate(1.3);
+    filter: blur(var(--bgblur, 60px)) saturate(1.3);
     opacity: 0;
-    transition: opacity 0.8s ease-out;
+    transition: opacity 0.8s ease-out, filter 0.3s ease-out;
   }
   #bg.on { opacity: 0.8; }
-  #bg::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); }
+  #bg.custom.on { opacity: 1; }
+  #bg.sharp { filter: none; }
+  #bg::after { content: ''; position: absolute; inset: 0; background: rgba(0, 0, 0, var(--dim, 0.35)); transition: background 0.3s; }
   :root[data-theme="light"] #bg { opacity: 0; }
   :root[data-theme="light"] #bg.on { opacity: 0.65; }
-  :root[data-theme="light"] #bg::after { background: rgba(255, 255, 255, 0.35); }
+  :root[data-theme="light"] #bg.custom.on { opacity: 1; }
+  :root[data-theme="light"] #bg::after { background: rgba(255, 255, 255, var(--dim, 0.35)); }
+
+  /* ---- admin: background editor ---- */
+  #bge {
+    position: fixed;
+    top: 70px;
+    right: 16px;
+    width: 340px;
+    max-height: calc(100vh - 90px);
+    overflow-y: auto;
+    z-index: 40;
+    padding: 14px;
+    background: var(--ui-bg);
+    color: var(--ui-fg);
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    font: 500 13px 'Poppins', sans-serif;
+  }
+  #bge[hidden] { display: none; }
+  #bge h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+  #bge h3 button { background: none; border: 0; color: var(--ui-fg); font-size: 18px; cursor: pointer; }
+  #bge .sub { margin: -4px 0 12px; font-size: 11px; opacity: 0.65; }
+  #bge-drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 86px;
+    padding: 10px;
+    border: 2px dashed var(--ui-border);
+    border-radius: 10px;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  #bge-drop[hidden], #bge .mini[hidden] { display: none; }
+  #bge-drop:hover, #bge-drop.over { border-color: #4da3ff; background: rgba(77, 163, 255, 0.08); }
+  #bge-crop { display: block; width: 100%; border-radius: 8px; cursor: grab; touch-action: none; background: #000; }
+  #bge-crop:active { cursor: grabbing; }
+  #bge-cropwrap[hidden] { display: none; }
+  #bge .row2 { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  #bge .row2 label { flex: none; width: 74px; opacity: 0.85; }
+  #bge .row2 input[type=range] { flex: 1; accent-color: #4da3ff; }
+  #bge .row2 .v { flex: none; width: 40px; text-align: right; font-variant-numeric: tabular-nums; opacity: 0.75; }
+  #bge .tog { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; cursor: pointer; }
+  #bge .tog input { width: 18px; height: 18px; accent-color: #4da3ff; cursor: pointer; }
+  #bge hr { border: 0; border-top: 1px solid var(--ui-border); margin: 14px 0 4px; }
+  #bge .btns { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  #bge .btns button, #bge .mini {
+    flex: 1;
+    padding: 8px 10px;
+    background: transparent;
+    color: var(--ui-fg);
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
+    font: 600 12px 'Poppins', sans-serif;
+    cursor: pointer;
+  }
+  #bge .btns button:hover, #bge .mini:hover { background: var(--ui-hover); }
+  #bge .btns .primary { background: #4da3ff; border-color: #4da3ff; color: #fff; }
+  #bge .btns .primary:hover { background: #3b8fe8; }
+  #bge .mini { flex: none; margin-top: 8px; width: 100%; }
+  #bge-msg { margin-top: 10px; font-size: 12px; min-height: 16px; }
+  #bge-msg.err { color: #ff6b6b; }
+  #bge-msg.ok { color: #4be07a; }
+  #drop-hint {
+    position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, 0.6); color: #fff; font: 700 22px 'Poppins', sans-serif;
+    border: 4px dashed #4da3ff; pointer-events: none;
+  }
+  #drop-hint.on { display: flex; }
+  @media (max-width: 620px) { #bge { left: 10px; right: 10px; width: auto; top: 60px; } }
   .col { position: relative; z-index: 1; width: 100%; max-width: 980px; padding: 4px 14px 70px; margin-top: 4px; }
 
   .roll { opacity: 0; }
@@ -319,6 +394,30 @@
 <iframe id="sc-probe" title="" tabindex="-1" aria-hidden="true" allow="autoplay" style="position:fixed;left:-9999px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;"></iframe>
 
 <div id="bg" aria-hidden="true"></div>
+<div id="drop-hint">Drop the picture to use it as this song's background</div>
+<div id="bge" hidden>
+  <h3>Background for this song <button id="bge-x" type="button" aria-label="Close">&times;</button></h3>
+  <p class="sub" id="bge-song"></p>
+  <div id="bge-drop" tabindex="0">Drag a picture here, or click to choose one</div>
+  <input id="bge-file" type="file" accept="image/*" hidden>
+  <div id="bge-cropwrap" hidden>
+    <canvas id="bge-crop"></canvas>
+    <div class="row2"><label for="bge-zoom">Zoom</label><input id="bge-zoom" type="range" min="1" max="4" step="0.01" value="1"><span class="v" id="bge-zoom-v">1.0x</span></div>
+    <p class="sub" style="margin:6px 0 0">Drag the picture to choose what's shown. The frame is the shape of your screen.</p>
+  </div>
+  <button id="bge-cover" class="mini" type="button">Use the cover art instead</button>
+  <hr>
+  <label class="tog">Fog (blurred glass) <input id="bge-fog" type="checkbox"></label>
+  <div class="row2"><label for="bge-blur">Blur</label><input id="bge-blur" type="range" min="0" max="120" step="1"><span class="v" id="bge-blur-v"></span></div>
+  <label class="tog">Rain on the glass <input id="bge-rain" type="checkbox"></label>
+  <div class="row2"><label for="bge-dim">Darken</label><input id="bge-dim" type="range" min="0" max="80" step="1"><span class="v" id="bge-dim-v"></span></div>
+  <div class="btns">
+    <button id="bge-reset" type="button">Reset all</button>
+    <button id="bge-cancel" type="button">Cancel</button>
+    <button id="bge-save" class="primary" type="button">Save</button>
+  </div>
+  <div id="bge-msg"></div>
+</div>
 <canvas id="rain" aria-hidden="true"></canvas>
 <iframe id="sc-player" title="" tabindex="-1" aria-hidden="true" allow="autoplay" style="position:fixed;left:-9999px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;"></iframe>
 
@@ -344,7 +443,7 @@
 
   <div id="adm-bar" hidden>
     <span>Admin: check the box under a link once you have opened it and it is the right song.<br><small id="scan-status" style="opacity:.75"></small></span>
-    <button id="rescan" type="button">Rescan</button>
+    <span style="display:flex;gap:8px"><button id="bge-open" type="button">Background</button><button id="rescan" type="button">Rescan</button></span>
   </div>
   <div class="rows" id="rows"></div>
 </div>
@@ -384,6 +483,8 @@
 
   var cur = { title: '', url: '', art: '', src: '' };   // the newest song (from SoundCloud)
   var approved = {};                                     // links the admin has checked for THIS page's song: {id: {url, title, time}}
+  var LOOK_DEFAULT = { custom: false, fog: true, rain: true, blur: 60, dim: 35 };
+  var look = Object.assign({}, LOOK_DEFAULT), lookImg = '', lookFor = '', editing = false;
   var songs = {};                                        // every song ever shown: {slug: {title, url, art, links}}
   function slugOf(u) { return String(u || '').replace(/[?#].*$/, '').replace(/\/+$/, '').split('/').pop().toLowerCase().replace(/[.$#\[\]\/]/g, '_'); }
   var viewSlug = '';                                     // set when the address is /streaming/?song=<slug>
@@ -484,10 +585,8 @@
     document.getElementById('song').textContent = cur.title || ' ';
     var cv = document.getElementById('cover');
     if (cur.art) { if (cv.getAttribute('src') !== cur.art) cv.src = cur.art; cv.hidden = false; } else cv.hidden = true;
-    var bg = document.getElementById('bg');
-    if (cur.art && bg.dataset.art !== cur.art) { bg.dataset.art = cur.art; bg.style.backgroundImage = 'url("' + cur.art.replace(/"/g, '%22') + '")'; }
-    bg.classList.toggle('on', !!cur.art);
-    rainSet(cur.art);
+    if (!editing) loadLook(sg);
+    applyLook();
     ensurePlayer();
     PLATFORMS.forEach(function (p) {
       var e = els[p.id];
@@ -594,7 +693,8 @@
     sc.setTransform(RS, 0, 0, RS, 0, 0);
     sc.imageSmoothingQuality = 'high';
     var light = document.documentElement.getAttribute('data-theme') === 'light';
-    try { sc.filter = 'blur(' + (5 * RS).toFixed(1) + 'px) saturate(1.3) brightness(' + (light ? 1.05 : 0.72) + ')'; } catch (e) {}
+    var dropBlur = look.fog ? Math.min(5, look.blur * 0.1) : 0, bright = light ? 1.05 : Math.max(0.2, 1 - look.dim / 100 * 0.8);
+    try { sc.filter = 'blur(' + (dropBlur * RS).toFixed(1) + 'px) saturate(1.3) brightness(' + bright.toFixed(2) + ')'; } catch (e) {}
     sc.drawImage(rimg, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
     mctx.setTransform(RS, 0, 0, RS, 0, 0);
     mctx.clearRect(0, 0, cW, cH);
@@ -680,19 +780,230 @@
     }
   }
   function rainLoop(now) {
-    if (!document.hidden) rainFrame(now, false); else lastT = now;
+    if (!document.hidden && look.rain) rainFrame(now, false); else lastT = now;
     requestAnimationFrame(rainLoop);
   }
   function rainSet(url) {
-    if (!url) { rain.classList.remove('on'); return; }
-    if (rain.dataset.art === url) return;
+    if (!url || !look.rain) { rain.classList.remove('on'); if (!url) return; }
+    if (rain.dataset.art === url) { if (look.rain && rimg && rimg.complete) rain.classList.add('on'); return; }
     rain.dataset.art = url;
     rimg = new Image();
-    rimg.onload = function () { rainBuild(); rain.classList.add('on'); };
+    rimg.onload = function () { rainBuild(); if (look.rain) rain.classList.add('on'); };
     rimg.src = url;
   }
   var rsz = null;
   window.addEventListener('resize', function () { clearTimeout(rsz); rsz = setTimeout(rainBuild, 250); });
+
+
+  /* ---------- each song's own background (picture, fog, rain, blur, darkness) ---------- */
+  function loadLook(sg) {
+    var slug = slugOf(cur.url);
+    var L = (sg && sg.look) || {};
+    look = Object.assign({}, LOOK_DEFAULT, L);
+    if (lookFor !== slug) {
+      lookFor = slug; lookImg = '';
+      if (look.custom && slug) {
+        getJSON(DB + '/streaming/bgimg/' + encodeURIComponent(slug) + '.json').then(function (img) {
+          if (lookFor !== slug || editing) return;
+          if (typeof img === 'string' && img.indexOf('data:image/') === 0) { lookImg = img; applyLook(); }
+        }).catch(function () {});
+      }
+    }
+  }
+  function lookUrl() { return look.custom && lookImg ? lookImg : cur.art; }
+  function applyLook() {
+    var bg = document.getElementById('bg'), url = lookUrl();
+    if (url && bg.dataset.art !== url) { bg.dataset.art = url; bg.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; }
+    bg.classList.toggle('on', !!url);
+    bg.classList.toggle('custom', !!(look.custom && lookImg));
+    bg.classList.toggle('sharp', !look.fog || look.blur <= 0);
+    bg.style.setProperty('--bgblur', look.blur + 'px');
+    var edge = look.fog ? Math.round(Math.max(10, look.blur * 1.5)) : 0;   // only spill past the screen as far as the blur needs
+    bg.style.inset = -edge + 'px';
+    bg.style.setProperty('--dim', (look.dim / 100).toFixed(2));
+    // the drops show the picture a bit sharper; rebuild them when the look changes
+    var key = [url && url.length, look.fog, look.blur, look.dim].join('|');
+    if (bg.dataset.key !== key) { bg.dataset.key = key; if (rain.dataset.art === url && rimg && rimg.complete) rainBuild(); }
+    rainSet(url);
+    if (!look.rain) rain.classList.remove('on');
+  }
+
+  // the editor (admin only)
+  var bge = document.getElementById('bge'), saved = null, savedImg = '', crop = null;
+  var cropC = document.getElementById('bge-crop'), cropX = cropC.getContext('2d');
+  function bgeMsg(t, cls) { var m = document.getElementById('bge-msg'); m.textContent = t || ''; m.className = cls || ''; }
+  function syncControls() {
+    document.getElementById('bge-fog').checked = look.fog;
+    document.getElementById('bge-rain').checked = look.rain;
+    document.getElementById('bge-blur').value = look.blur;
+    document.getElementById('bge-blur').disabled = !look.fog;
+    document.getElementById('bge-blur-v').textContent = look.blur + 'px';
+    document.getElementById('bge-dim').value = look.dim;
+    document.getElementById('bge-dim-v').textContent = look.dim + '%';
+    document.getElementById('bge-cover').hidden = !(look.custom && lookImg) && !crop;
+    document.getElementById('bge-song').textContent = cur.title ? 'Only changes "' + cur.title + '".' : '';
+  }
+  function openEditor() {
+    if (!admin) return;
+    if (!cur.url || cur.url === SC_PROFILE) { alertMsg(); return; }
+    editing = true;
+    saved = Object.assign({}, look); savedImg = lookImg;
+    crop = null;
+    document.getElementById('bge-cropwrap').hidden = true;
+    document.getElementById('bge-drop').hidden = false;
+    bgeMsg('');
+    syncControls();
+    bge.hidden = false;
+  }
+  function alertMsg() { bge.hidden = false; bgeMsg('The song has not loaded yet. Try again in a second.', 'err'); }
+  function closeEditor(revert) {
+    if (revert && saved) { look = saved; lookImg = savedImg; }
+    editing = false; crop = null;
+    bge.hidden = true;
+    applyLook();
+  }
+  // cropping: the frame has the shape of the screen; drag to move, slider to zoom
+  function startCrop(file) {
+    if (!file || !/^image\//.test(file.type)) { bgeMsg('That is not a picture.', 'err'); return; }
+    if (bge.hidden) openEditor();
+    if (!editing) return;
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var fw = 312, fh = Math.round(fw * innerHeight / innerWidth);
+      fh = Math.max(120, Math.min(420, fh));
+      cropC.width = fw * 2; cropC.height = fh * 2;
+      cropC.style.height = fh + 'px';
+      crop = { img: img, url: url, fw: fw, fh: fh, zoom: 1, cx: 0.5, cy: 0.5 };
+      document.getElementById('bge-zoom').value = 1;
+      document.getElementById('bge-zoom-v').textContent = '1.0x';
+      document.getElementById('bge-cropwrap').hidden = false;
+      document.getElementById('bge-drop').hidden = true;
+      bgeMsg('');
+      drawCrop(); previewCrop();
+      syncControls();
+    };
+    img.onerror = function () { bgeMsg("Couldn't open that picture.", 'err'); };
+    img.src = url;
+  }
+  function cropRect(outW, outH) {                            // which part of the picture lands in the frame
+    var im = crop.img, base = Math.max(outW / im.naturalWidth, outH / im.naturalHeight), k = base * crop.zoom;
+    var vw = outW / k, vh = outH / k;                          // visible size in picture pixels
+    var sx = Math.max(0, Math.min(im.naturalWidth - vw, crop.cx * im.naturalWidth - vw / 2));
+    var sy = Math.max(0, Math.min(im.naturalHeight - vh, crop.cy * im.naturalHeight - vh / 2));
+    crop.cx = (sx + vw / 2) / im.naturalWidth; crop.cy = (sy + vh / 2) / im.naturalHeight;
+    return [sx, sy, vw, vh];
+  }
+  function drawCrop() {
+    var r = cropRect(cropC.width, cropC.height);
+    cropX.imageSmoothingQuality = 'high';
+    cropX.clearRect(0, 0, cropC.width, cropC.height);
+    cropX.drawImage(crop.img, r[0], r[1], r[2], r[3], 0, 0, cropC.width, cropC.height);
+  }
+  function renderCrop() {                                     // the final picture: screen-shaped, up to 1920 wide
+    var W = Math.min(1920, Math.round(Math.max(innerWidth, innerHeight) * Math.min(2, window.devicePixelRatio || 1)));
+    var H = Math.round(W * crop.fh / crop.fw), out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    var o = out.getContext('2d'), r = cropRect(W, H);
+    o.imageSmoothingQuality = 'high';
+    o.drawImage(crop.img, r[0], r[1], r[2], r[3], 0, 0, W, H);
+    var q = 0.85, data = out.toDataURL('image/jpeg', q);
+    while (data.length > 1400000 && q > 0.45) { q -= 0.1; data = out.toDataURL('image/jpeg', q); }   // keep it under ~1 MB
+    return data;
+  }
+  var pvT = 0;
+  function previewCrop() {                                    // show it live on the page (a quick, smaller version)
+    clearTimeout(pvT);
+    pvT = setTimeout(function () {
+      if (!crop) return;
+      var t = document.createElement('canvas'); t.width = 960; t.height = Math.round(960 * crop.fh / crop.fw);
+      var r = cropRect(t.width, t.height); t.getContext('2d').drawImage(crop.img, r[0], r[1], r[2], r[3], 0, 0, t.width, t.height);
+      lookImg = t.toDataURL('image/jpeg', 0.8); look.custom = true;
+      applyLook();
+    }, 120);
+  }
+  (function () {
+    var drag = null;
+    cropC.addEventListener('pointerdown', function (e) { if (!crop) return; drag = { x: e.clientX, y: e.clientY, cx: crop.cx, cy: crop.cy }; cropC.setPointerCapture(e.pointerId); });
+    cropC.addEventListener('pointermove', function (e) {
+      if (!drag || !crop) return;
+      var im = crop.img, base = Math.max(crop.fw / im.naturalWidth, crop.fh / im.naturalHeight) * crop.zoom;
+      crop.cx = drag.cx - (e.clientX - drag.x) / base / im.naturalWidth;
+      crop.cy = drag.cy - (e.clientY - drag.y) / base / im.naturalHeight;
+      drawCrop();
+    });
+    cropC.addEventListener('pointerup', function () { if (drag) { drag = null; previewCrop(); } });
+    cropC.addEventListener('wheel', function (e) {
+      if (!crop) return;
+      e.preventDefault();
+      crop.zoom = Math.max(1, Math.min(4, crop.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08)));
+      document.getElementById('bge-zoom').value = crop.zoom;
+      document.getElementById('bge-zoom-v').textContent = crop.zoom.toFixed(1) + 'x';
+      drawCrop(); previewCrop();
+    }, { passive: false });
+    document.getElementById('bge-zoom').addEventListener('input', function () {
+      if (!crop) return;
+      crop.zoom = +this.value;
+      document.getElementById('bge-zoom-v').textContent = crop.zoom.toFixed(1) + 'x';
+      drawCrop(); previewCrop();
+    });
+    var drop = document.getElementById('bge-drop'), file = document.getElementById('bge-file');
+    drop.addEventListener('click', function () { file.click(); });
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+    file.addEventListener('change', function () { if (file.files[0]) startCrop(file.files[0]); file.value = ''; });
+    // dropping a picture anywhere on the page (admin only)
+    var hint = document.getElementById('drop-hint'), depth = 0;
+    function hasFile(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+    window.addEventListener('dragenter', function (e) { if (!admin || !hasFile(e)) return; e.preventDefault(); depth++; hint.classList.add('on'); drop.classList.add('over'); });
+    window.addEventListener('dragover', function (e) { if (!admin || !hasFile(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+    window.addEventListener('dragleave', function () { if (--depth <= 0) { depth = 0; hint.classList.remove('on'); drop.classList.remove('over'); } });
+    window.addEventListener('drop', function (e) {
+      if (!admin || !hasFile(e)) return;
+      e.preventDefault(); depth = 0; hint.classList.remove('on'); drop.classList.remove('over');
+      if (bge.hidden) openEditor();
+      startCrop(e.dataTransfer.files[0]);
+    });
+    // the settings
+    function live() { applyLook(); syncControls(); }
+    document.getElementById('bge-fog').addEventListener('change', function () { look.fog = this.checked; live(); });
+    document.getElementById('bge-rain').addEventListener('change', function () { look.rain = this.checked; live(); });
+    document.getElementById('bge-blur').addEventListener('input', function () { look.blur = +this.value; live(); });
+    document.getElementById('bge-dim').addEventListener('input', function () { look.dim = +this.value; live(); });
+    document.getElementById('bge-cover').addEventListener('click', function () {
+      crop = null; look.custom = false; lookImg = '';
+      document.getElementById('bge-cropwrap').hidden = true;
+      document.getElementById('bge-drop').hidden = false;
+      live();
+    });
+    document.getElementById('bge-reset').addEventListener('click', function () {
+      crop = null; look = Object.assign({}, LOOK_DEFAULT); lookImg = '';
+      document.getElementById('bge-cropwrap').hidden = true;
+      document.getElementById('bge-drop').hidden = false;
+      live();
+    });
+    document.getElementById('bge-cancel').addEventListener('click', function () { closeEditor(true); });
+    document.getElementById('bge-x').addEventListener('click', function () { closeEditor(true); });
+    document.getElementById('bge-open').addEventListener('click', function () { if (bge.hidden) openEditor(); else closeEditor(true); });
+    document.getElementById('bge-save').addEventListener('click', async function () {
+      var btn = this, slug = slugOf(cur.url);
+      if (!slug) return;
+      btn.disabled = true; bgeMsg('Saving...');
+      try {
+        var rec = { custom: !!look.custom, fog: !!look.fog, rain: !!look.rain, blur: +look.blur, dim: +look.dim };
+        await fbWrite('PATCH', 'streaming/songs/' + slug, { title: cur.title, url: cur.url, art: cur.art });
+        if (crop) { lookImg = renderCrop(); await fbWrite('PUT', 'streaming/bgimg/' + slug, lookImg); rec.custom = true; }
+        else if (!rec.custom) await fbWrite('DELETE', 'streaming/bgimg/' + slug);
+        await fbWrite('PUT', 'streaming/songs/' + slug + '/look', rec);
+        var sg = songs[slug] || (songs[slug] = { title: cur.title, url: cur.url, art: cur.art });
+        sg.look = rec; look = Object.assign({}, LOOK_DEFAULT, rec);
+        saved = Object.assign({}, look); savedImg = lookImg; crop = null;
+        bgeMsg('Saved! Only this song uses it.', 'ok');
+        setTimeout(function () { if (!bge.hidden) closeEditor(false); }, 900);
+      } catch (err) {
+        bgeMsg("Couldn't save: " + err.message, 'err');
+      }
+      btn.disabled = false;
+    });
+  })();
 
   /* ---------- admin actions ---------- */
   async function onCheck(p) {
@@ -861,6 +1172,7 @@
   function setAdmin(on) {
     admin = !!on;
     document.getElementById('adm-bar').hidden = !admin;
+    if (!admin && !bge.hidden) closeEditor(true);
     render();
     if (admin) { if (!archiveMode) scan(); saveCurrent(); }
   }
@@ -898,8 +1210,8 @@
   }
   render();
   setTimeout(startRoll, 2500);
-  getJSON(DB + '/streaming.json').then(function (d) {
-    d = d || {};
+  Promise.all([getJSON(DB + '/streaming/current.json'), getJSON(DB + '/streaming/songs.json')]).then(function (r) {   // the pictures are fetched only for the song on screen
+    var d = { current: r[0], songs: r[1] };
     songs = d.songs || {};
     var cs = d.current && d.current.url ? slugOf(d.current.url) : '';
     if (cs && !songs[cs]) songs[cs] = { title: d.current.title, url: d.current.url, art: d.current.art };
