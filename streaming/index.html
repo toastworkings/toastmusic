@@ -796,23 +796,48 @@
 
 
   /* ---------- each song's own background (picture, fog, rain, blur, darkness) ---------- */
-  function loadLook(sg) {
-    var slug = slugOf(cur.url);
-    var L = (sg && sg.look) || {};
-    look = Object.assign({}, LOOK_DEFAULT, L);
-    if (lookFor !== slug) {
-      lookFor = slug; lookImg = '';
-      if (look.custom && slug) {
-        getJSON(DB + '/streaming/bgimg/' + encodeURIComponent(slug) + '.json').then(function (img) {
-          if (lookFor !== slug || editing) return;
-          if (typeof img === 'string' && img.indexOf('data:image/') === 0) { lookImg = img; applyLook(); }
-        }).catch(function () {});
-      }
+  // The background stays hidden until we know which picture this song uses, so the cover never flashes first.
+  // The last look of each song is remembered in this browser, so repeat visits show it straight away.
+  var lookReady = false, checkedFor = '';
+  function readCache(slug) { try { return JSON.parse(localStorage.getItem('toast_bg_' + slug) || 'null'); } catch (e) { return null; } }
+  function writeCache(slug, L, img) {
+    var v = JSON.stringify({ look: L, img: img || '' });
+    try { localStorage.setItem('toast_bg_' + slug, v); }
+    catch (e) {                                                // full: forget the other songs' pictures and try again
+      try {
+        for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf('toast_bg_') === 0) localStorage.removeItem(k); }
+        localStorage.setItem('toast_bg_' + slug, v);
+      } catch (e2) {}
     }
   }
+  function loadLook(sg) {
+    var slug = slugOf(cur.url);
+    if (lookFor !== slug) {
+      lookFor = slug; checkedFor = ''; lookImg = ''; look = Object.assign({}, LOOK_DEFAULT); lookReady = false;
+      var c = slug && readCache(slug);
+      if (c && c.look) { look = Object.assign({}, LOOK_DEFAULT, c.look); lookImg = c.img || ''; lookReady = !look.custom || !!lookImg; }
+    }
+    if (!dbLoaded || !slug || checkedFor === slug) return;
+    checkedFor = slug;
+    var dl = Object.assign({}, LOOK_DEFAULT, (sg && sg.look) || {});
+    if (!dl.custom) { look = dl; lookImg = ''; lookReady = true; writeCache(slug, dl, ''); return; }
+    var c2 = readCache(slug);
+    if (c2 && c2.img && c2.look && c2.look.v && c2.look.v === dl.v) { look = dl; lookImg = c2.img; lookReady = true; return; }   // same picture as last time
+    look = dl;
+    getJSON(DB + '/streaming/bgimg/' + encodeURIComponent(slug) + '.json').then(function (img) {
+      if (lookFor !== slug || editing) return;
+      if (typeof img === 'string' && img.indexOf('data:image/') === 0) lookImg = img;
+      else { lookImg = ''; look.custom = false; }
+      lookReady = true;
+      writeCache(slug, look, lookImg);
+      applyLook();
+    }).catch(function () { lookReady = true; applyLook(); });
+  }
+  setTimeout(function () { if (!lookReady) { lookReady = true; applyLook(); } }, 6000);   // never stay blank
   function lookUrl() { return look.custom && lookImg ? lookImg : cur.art; }
   function applyLook() {
     var bg = document.getElementById('bg'), url = lookUrl();
+    if (!lookReady && !editing) { bg.classList.remove('on'); rain.classList.remove('on'); return; }
     if (url && bg.dataset.art !== url) { bg.dataset.art = url; bg.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; }
     bg.classList.toggle('on', !!url);
     bg.classList.toggle('custom', !!(look.custom && lookImg));
@@ -988,7 +1013,7 @@
       if (!slug) return;
       btn.disabled = true; bgeMsg('Saving...');
       try {
-        var rec = { custom: !!look.custom, fog: !!look.fog, rain: !!look.rain, blur: +look.blur, dim: +look.dim };
+        var rec = { custom: !!look.custom, fog: !!look.fog, rain: !!look.rain, blur: +look.blur, dim: +look.dim, v: Date.now() };
         await fbWrite('PATCH', 'streaming/songs/' + slug, { title: cur.title, url: cur.url, art: cur.art });
         if (crop) { lookImg = renderCrop(); await fbWrite('PUT', 'streaming/bgimg/' + slug, lookImg); rec.custom = true; }
         else if (!rec.custom) await fbWrite('DELETE', 'streaming/bgimg/' + slug);
@@ -996,6 +1021,7 @@
         var sg = songs[slug] || (songs[slug] = { title: cur.title, url: cur.url, art: cur.art });
         sg.look = rec; look = Object.assign({}, LOOK_DEFAULT, rec);
         saved = Object.assign({}, look); savedImg = lookImg; crop = null;
+        lookReady = true; checkedFor = slug; writeCache(slug, look, rec.custom ? lookImg : '');
         bgeMsg('Saved! Only this song uses it.', 'ok');
         setTimeout(function () { if (!bge.hidden) closeEditor(false); }, 900);
       } catch (err) {
