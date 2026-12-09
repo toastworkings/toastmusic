@@ -1,0 +1,149 @@
+{
+  "rules": {
+    "submissions": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+        ".validate": "newData.hasChildren(['text','time']) && newData.child('text').isString() && newData.child('text').val().length <= 280 && newData.child('time').isNumber()"
+      }
+    },
+    "pending": {
+      ".read": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+      "$id": {
+        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true)",
+        ".validate": "newData.hasChildren(['text','time'])",
+        "text": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 280"
+        },
+        "time": {
+          ".validate": "newData.isNumber()"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "uid": {
+          ".validate": "newData.isString() && newData.val().length <= 60"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "pendingComments": {
+      ".read": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$sid": {
+          ".write": "(auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.uid === $uid && auth.token.email_verified === true && !data.exists() && newData.exists() && root.child('submissions').child($sid).exists())",
+          ".validate": "newData.hasChildren(['text','time','uid']) && newData.child('uid').val() === $uid",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
+          },
+          "time": {
+            ".validate": "newData.isNumber()"
+          },
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "by": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "on": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "comments": {
+      ".read": true,
+      "$sid": {
+        "$cid": {
+          ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+          ".validate": "newData.hasChildren(['text','time']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 280 && newData.child('time').isNumber()"
+        }
+      }
+    },
+    "votes": {
+      ".read": true,
+      "$sid": {
+        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+        "$vid": {
+          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $vid && root.child('submissions').child($sid).exists()",
+          ".validate": "newData.val() === 1 || newData.val() === -1"
+        }
+      }
+    },
+    "hearts": {
+      ".read": true,
+      "$sid": {
+        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+        "$vid": {
+          ".write": "auth != null && auth.uid === $vid && root.child('submissions').child($sid).exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
+        }
+      }
+    },
+    "hype": {
+      ".read": true,
+      "$sid": {
+        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+        "$m": {
+          ".write": "!data.exists() && auth != null && $m.matches(/^[0-9]+$/) && root.child('submissions').child($sid).exists()",
+          ".validate": "newData.isNumber() && newData.val() <= now + 10000 && newData.val() >= now - 10000"
+        }
+      }
+    },
+    "musicNames": {
+      ".read": true,
+      "$id": {
+        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+        ".validate": "newData.isString() && newData.val().length <= 60"
+      }
+    },
+    "streaming": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true"
+    },
+    "agree": {
+      ".read": true,
+      "$sid": {
+        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+        "$vid": {
+          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $vid && root.child('submissions').child($sid).exists()",
+          ".validate": "newData.val() === 1 || newData.val() === -1"
+        }
+      }
+    },
+    "songRequests": {
+      ".read": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
+      "$id": {
+        ".write": "(auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.exists() && auth != null && auth.token.email_verified === true)",
+        ".validate": "newData.hasChildren(['song','time','uid'])",
+        "song": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
+        },
+        "artist": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "note": {
+          ".validate": "newData.isString() && newData.val().length <= 280"
+        },
+        "by": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "uid": {
+          ".validate": "newData.val() === auth.uid"
+        },
+        "time": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
