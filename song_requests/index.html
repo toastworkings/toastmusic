@@ -1,149 +1,128 @@
-{
-  "rules": {
-    "submissions": {
-      ".read": true,
-      "$id": {
-        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-        ".validate": "newData.hasChildren(['text','time']) && newData.child('text').isString() && newData.child('text').val().length <= 280 && newData.child('time').isNumber()"
-      }
-    },
-    "pending": {
-      ".read": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-      "$id": {
-        ".write": "(!data.exists() && newData.exists()) || (auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true)",
-        ".validate": "newData.hasChildren(['text','time'])",
-        "text": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 280"
-        },
-        "time": {
-          ".validate": "newData.isNumber()"
-        },
-        "by": {
-          ".validate": "newData.isString() && newData.val().length <= 100"
-        },
-        "uid": {
-          ".validate": "newData.isString() && newData.val().length <= 60"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    },
-    "pendingComments": {
-      ".read": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        "$sid": {
-          ".write": "(auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true) || (auth != null && auth.uid === $uid && auth.token.email_verified === true && !data.exists() && newData.exists() && root.child('submissions').child($sid).exists())",
-          ".validate": "newData.hasChildren(['text','time','uid']) && newData.child('uid').val() === $uid",
-          "text": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 200"
-          },
-          "time": {
-            ".validate": "newData.isNumber()"
-          },
-          "uid": {
-            ".validate": "newData.isString()"
-          },
-          "by": {
-            ".validate": "newData.isString() && newData.val().length <= 100"
-          },
-          "on": {
-            ".validate": "newData.isString() && newData.val().length <= 60"
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      }
-    },
-    "comments": {
-      ".read": true,
-      "$sid": {
-        "$cid": {
-          ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-          ".validate": "newData.hasChildren(['text','time']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 280 && newData.child('time').isNumber()"
-        }
-      }
-    },
-    "votes": {
-      ".read": true,
-      "$sid": {
-        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-        "$vid": {
-          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $vid && root.child('submissions').child($sid).exists()",
-          ".validate": "newData.val() === 1 || newData.val() === -1"
-        }
-      }
-    },
-    "hearts": {
-      ".read": true,
-      "$sid": {
-        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-        "$vid": {
-          ".write": "auth != null && auth.uid === $vid && root.child('submissions').child($sid).exists()",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500"
-        }
-      }
-    },
-    "hype": {
-      ".read": true,
-      "$sid": {
-        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-        "$m": {
-          ".write": "!data.exists() && auth != null && $m.matches(/^[0-9]+$/) && root.child('submissions').child($sid).exists()",
-          ".validate": "newData.isNumber() && newData.val() <= now + 10000 && newData.val() >= now - 10000"
-        }
-      }
-    },
-    "musicNames": {
-      ".read": true,
-      "$id": {
-        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-        ".validate": "newData.isString() && newData.val().length <= 60"
-      }
-    },
-    "streaming": {
-      ".read": true,
-      ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true"
-    },
-    "agree": {
-      ".read": true,
-      "$sid": {
-        ".write": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-        "$vid": {
-          ".write": "auth != null && auth.token.email_verified === true && auth.uid === $vid && root.child('submissions').child($sid).exists()",
-          ".validate": "newData.val() === 1 || newData.val() === -1"
-        }
-      }
-    },
-    "songRequests": {
-      ".read": "auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true",
-      "$id": {
-        ".write": "(auth != null && auth.token.email === 'toast2y0@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.exists() && auth != null && auth.token.email_verified === true)",
-        ".validate": "newData.hasChildren(['song','time','uid'])",
-        "song": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 100"
-        },
-        "artist": {
-          ".validate": "newData.isString() && newData.val().length <= 100"
-        },
-        "note": {
-          ".validate": "newData.isString() && newData.val().length <= 280"
-        },
-        "by": {
-          ".validate": "newData.isString() && newData.val().length <= 100"
-        },
-        "uid": {
-          ".validate": "newData.val() === auth.uid"
-        },
-        "time": {
-          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
-        },
-        "$other": {
-          ".validate": false
-        }
-      }
-    }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toast · Song requests</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: #000; color: #fff; }
+  body { font-family: 'Poppins', sans-serif; display: flex; justify-content: center; padding: 70px 18px 60px; }
+  .wrap { width: 100%; max-width: 520px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; text-align: center; }
+  .sub { margin: 0 0 30px; text-align: center; color: #9a9a9a; font-size: 14px; }
+  form { display: flex; flex-direction: column; gap: 14px; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #bdbdbd; }
+  label small { color: #777; }
+  input, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background: #0d0d0d;
+    color: #fff;
+    border: 1px solid #333;
+    border-radius: 10px;
+    font: 500 15px 'Poppins', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
   }
-}
+  input:focus, textarea:focus { border-color: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+  button {
+    margin-top: 6px;
+    padding: 13px;
+    background: #fff;
+    color: #000;
+    border: 0;
+    border-radius: 10px;
+    font: 700 15px 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  button:hover:not(:disabled) { transform: scale(1.02); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #msg { min-height: 22px; margin-top: 4px; text-align: center; font-size: 14px; }
+  #msg.ok { color: #4be07a; }
+  #msg.err { color: #ff6b6b; }
+  #login { display: none; margin-bottom: 22px; padding: 12px 14px; border: 1px solid #333; border-radius: 10px; text-align: center; font-size: 14px; color: #bdbdbd; }
+  #login a { color: #fff; }
+  #back { position: fixed; top: 16px; left: 16px; color: #fff; text-decoration: none; font: 600 14px 'Poppins', sans-serif; padding: 8px 14px; border: 1px solid #333; border-radius: 10px; }
+  #back:hover { background: #151515; }
+</style>
+</head>
+<body>
+<a id="back" href="../">&larr; back</a>
+<div class="wrap">
+  <h1>Song requests</h1>
+  <p class="sub">Want me to remix or cover a song? Request it here!</p>
+  <div id="login">You need to be logged in to send a request. <a href="../">Log in on the main page</a>, then come back.</div>
+  <form id="form" autocomplete="off">
+    <label>Song name
+      <input id="song" maxlength="100" required placeholder="e.g. Megalovania">
+    </label>
+    <label><span>Artist / game <small>(optional)</small></span>
+      <input id="artist" maxlength="100" placeholder="e.g. Toby Fox, Undertale">
+    </label>
+    <label><span>Anything else? <small>(optional)</small></span>
+      <textarea id="note" maxlength="280" placeholder="a link, a style you'd like, etc."></textarea>
+    </label>
+    <button id="send" type="submit" disabled>Send request</button>
+    <div id="msg"></div>
+  </form>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+  var DB = 'https://submissions-3e3fc-default-rtdb.europe-west1.firebasedatabase.app';
+  var FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyAkmiWMQcdXkSzVPD5YM6qRhj-qOeNH6Jk',
+    authDomain: 'submissions-3e3fc.firebaseapp.com',
+    projectId: 'submissions-3e3fc',
+    appId: '1:495616731806:web:221fa55214b5b365d1e98f'
+  };
+  var COOLDOWN = 60 * 1000;                     // one request a minute per browser
+
+  var form = document.getElementById('form'), send = document.getElementById('send'), msg = document.getElementById('msg');
+  var user = null, auth = null;
+  function say(t, cls) { msg.textContent = t || ''; msg.className = cls || ''; }
+  function setUser(u) {
+    user = u && u.emailVerified ? u : null;
+    document.getElementById('login').style.display = user ? 'none' : 'block';
+    send.disabled = !user;
+  }
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    auth.onAuthStateChanged(setUser);       // logged in on the main page = logged in here
+  } catch (e) { setUser(null); }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!user) { say('Log in on the main page first.', 'err'); return; }
+    var song = document.getElementById('song').value.trim();
+    var artist = document.getElementById('artist').value.trim();
+    var note = document.getElementById('note').value.trim();
+    if (!song) { say('Type the name of the song.', 'err'); return; }
+    var last = 0;
+    try { last = +localStorage.getItem('toast_req_last') || 0; } catch (err) {}
+    if (Date.now() - last < COOLDOWN) { say('Slow down a little, try again in a minute.', 'err'); return; }
+    send.disabled = true; say('Sending...');
+    try {
+      var token = await user.getIdToken();
+      var rec = { song: song, time: Date.now(), uid: user.uid, by: (user.displayName || user.email.split('@')[0]).slice(0, 100) };
+      if (artist) rec.artist = artist;
+      if (note) rec.note = note;
+      var res = await fetch(DB + '/songRequests.json?auth=' + encodeURIComponent(token), { method: 'POST', body: JSON.stringify(rec) });
+      if (!res.ok) throw new Error('status ' + res.status);
+      try { localStorage.setItem('toast_req_last', String(Date.now())); } catch (err) {}
+      form.reset();
+      say('Request sent, thank you!', 'ok');
+    } catch (err) {
+      say("Couldn't send it (" + err.message + '). Try again later.', 'err');
+    }
+    send.disabled = !user;
+  });
+</script>
+</body>
+</html>
