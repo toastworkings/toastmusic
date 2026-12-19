@@ -53,9 +53,10 @@
     background: var(--accent); transform: scaleX(0); transition: transform 0.2s ease-out;
   }
   nav a:hover::after, nav button:hover::after { transform: scaleX(1); }
-  nav .home { font-size: 28px; }
+  nav .home { display: flex; align-items: center; }
+  nav .home svg { width: 30px; height: 30px; fill: #000; transition: transform 0.2s ease-out; }
+  nav .home:hover svg { transform: scale(1.15); }
   nav .home::after { display: none; }
-  nav .home:hover { transform: scale(1.15); }
 
   /* ---------- sections ---------- */
   section { padding: 70px 0 10px; }
@@ -159,7 +160,11 @@
   .copy { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #5865f2; color: #fff; border: 0; border-radius: 10px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; }
   .copy:hover { background: #4752c4; }
   .pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .pay span { padding: 6px 12px; background: var(--card); border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .pay span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; background: var(--card); border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .pay i {                                   /* the brand logo, coloured in its brand colour */
+    width: 22px; height: 22px; flex: none; background: var(--c, #000);
+    -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
+  }
 
   /* faq */
   .faq { margin-top: 50px; padding-bottom: 80px; }
@@ -231,7 +236,7 @@
       <img id="banner" src="toastbanner.png" alt="Toast" onerror="this.style.display='none';document.getElementById('banner-fallback').style.display='block'">
       <div id="banner-fallback">TOAST</div>
       <nav>
-        <a class="home" href="../" title="Back to the main site" aria-label="Back to the main site">🏠</a>
+        <a class="home" href="../" title="Back to the main site" aria-label="Back to the main site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6 1.5 11.2l1.3 1.6L4 11.8V21h6v-6h4v6h6v-9.2l1.2 1 1.3-1.6z"/></svg></a>
         <a href="#prices">Prices</a>
         <button id="to-tldr" type="button">TLDR</button>
       </nav>
@@ -306,7 +311,7 @@
           <div>
             <h3>Payment</h3>
             <p>I take:</p>
-            <div class="pay"><span>PayPal</span><span>Ko-fi</span><span>Roblox</span><span>Steam</span></div>
+            <div class="pay"><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/paypal.svg);--c:#003087"></i>PayPal</span><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/kofi.svg);--c:#ff5e5b"></i>Ko-fi</span><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/roblox.svg);--c:#000"></i>Roblox</span><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/steam.svg);--c:#171a21"></i>Steam</span></div>
           </div>
         </div>
 
