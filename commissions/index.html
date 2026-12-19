@@ -4,19 +4,497 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Toast · Commissions</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
-<script>
-  try { if (localStorage.getItem('toast_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #000; --fg: #fff; }
-  :root[data-theme="light"] { --bg: #fff; --fg: #141416; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
-  body { display: flex; align-items: center; justify-content: center; font-family: 'Poppins', sans-serif; }
-  h1 { margin: 0; font-size: 42px; font-weight: 700; }
+  :root {
+    --bg: #ffffff;
+    --fg: #141416;
+    --fg2: #5c5c66;
+    --fg3: #a0a0aa;
+    --card: #f3f3f6;
+    --line: #e4e4ea;
+    --accent: #ff5a36;
+    --red: #e5383b;
+    --green: #22a559;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); overflow-x: hidden; overflow-x: clip; }
+  body { font-family: 'Poppins', sans-serif; }
+  a { color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* two pages side by side: the portfolio, and the TLDR that slides in from the right */
+  #track { display: flex; width: 200vw; transition: transform 0.75s cubic-bezier(0.7, 0, 0.2, 1); align-items: flex-start; }
+  #track.tldr { transform: translateX(-100vw); }
+  .page { width: 100vw; flex: none; }
+  #tldr-page { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+
+  .col { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- top ---------- */
+  header { padding: 40px 0 10px; text-align: center; }
+  #banner { display: block; width: 100%; max-width: 760px; margin: 0 auto; border-radius: 18px; }
+  #banner-fallback { display: none; font: 400 64px/1 'Lilita One', sans-serif; letter-spacing: 1px; }
+  nav { display: flex; justify-content: center; align-items: center; gap: 34px; margin: 26px 0 0; }
+  nav a, nav button {
+    background: none;
+    border: 0;
+    padding: 6px 4px;
+    color: var(--fg);
+    font: 400 24px 'Lilita One', sans-serif;
+    letter-spacing: 0.5px;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+  }
+  nav a::after, nav button::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 2px;
+    background: var(--accent); transform: scaleX(0); transition: transform 0.2s ease-out;
+  }
+  nav a:hover::after, nav button:hover::after { transform: scaleX(1); }
+  nav .home { font-size: 28px; }
+  nav .home::after { display: none; }
+  nav .home:hover { transform: scale(1.15); }
+
+  /* ---------- sections ---------- */
+  section { padding: 70px 0 10px; }
+  h2 { margin: 0; text-align: center; font: 400 clamp(30px, 5vw, 42px)/1.15 'Lilita One', sans-serif; }
+  .lead { margin: 6px 0 0; text-align: center; color: var(--fg2); font-size: 17px; }
+  .note { color: var(--fg3); font-size: 14px; }
+
+  /* a song card: artwork, play button, title */
+  .song {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    text-align: left;
+    color: var(--fg);
+    font: inherit;
+    cursor: pointer;
+  }
+  .song .art {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--card) center / cover no-repeat;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+    transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+  }
+  .song:hover .art { transform: translateY(-4px) scale(1.02); box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2); }
+  .song .play {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease-out, background 0.2s;
+  }
+  .song:hover .play { transform: scale(1.1); }
+  .song .play svg { width: 20px; height: 20px; fill: currentColor; }
+  .song.playing .play { background: var(--accent); color: #fff; }
+  .song.playing .art { box-shadow: 0 0 0 4px var(--accent), 0 16px 36px rgba(0, 0, 0, 0.2); }
+  .song .title { display: block; margin-top: 12px; font-weight: 700; font-size: 16px; line-height: 1.3; }
+  .song .sub { display: block; margin-top: 2px; font-size: 13px; color: var(--fg2); }
+  .song .art .ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 14px; text-align: center; color: var(--fg3); font-size: 13px; }
+
+  /* games: three side by side, the middle one raised */
+  .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 36px; align-items: start; }
+  .games .song:nth-child(2) { margin-top: -26px; }
+  .games .song:nth-child(1) .art { transform: rotate(-2deg); }
+  .games .song:nth-child(3) .art { transform: rotate(2deg); }
+  .games .song:hover .art { transform: translateY(-4px) scale(1.02) rotate(0); }
+
+  /* genres: a zig-zag list, artwork on alternating sides */
+  .genres { display: flex; flex-direction: column; gap: 26px; margin-top: 36px; }
+  .genres .song { display: flex; align-items: center; gap: 22px; padding: 14px; background: var(--card); border-radius: 22px; }
+  .genres .song:nth-child(even) { flex-direction: row-reverse; text-align: right; }
+  .genres .song .art { width: 150px; flex: none; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+  .genres .song .title { margin-top: 0; font-size: 19px; }
+  .genres .song:nth-child(odd) { margin-right: 12%; }
+  .genres .song:nth-child(even) { margin-left: 12%; }
+
+  /* art: polaroids scattered on the page */
+  .art-wall { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 0; margin-top: 40px; padding: 10px 0 20px; }
+  .art-wall .song { width: 270px; padding: 14px 14px 16px; background: #fff; border-radius: 6px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16); transition: transform 0.25s ease-out; }
+  .art-wall .song .art { border-radius: 2px; box-shadow: none; }
+  .art-wall .song:nth-child(1) { transform: rotate(-6deg) translateY(10px); margin-right: -14px; }
+  .art-wall .song:nth-child(2) { transform: rotate(3deg) translateY(-14px); z-index: 1; }
+  .art-wall .song:nth-child(3) { transform: rotate(-2deg) translateY(16px); margin-left: -14px; }
+  .art-wall .song:hover { transform: rotate(0) scale(1.05); z-index: 2; }
+  .art-wall .song:hover .art { transform: none; box-shadow: none; }
+  .art-wall .song .title { text-align: center; font: 400 20px 'Lilita One', sans-serif; }
+
+  /* platforms */
+  .platforms { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 34px; }
+  .platforms a { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 92px; text-decoration: none; font-size: 12px; font-weight: 600; color: var(--fg2); }
+  .platforms img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; background: var(--card); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); transition: transform 0.2s ease-out; }
+  .platforms a:hover img { transform: translateY(-4px) rotate(-4deg); }
+
+  /* prices */
+  #prices { padding-top: 90px; }
+  .prices { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 34px; }
+  .price { padding: 26px 22px; background: var(--card); border-radius: 22px; text-align: center; }
+  .price .big { font: 400 clamp(38px, 6vw, 52px)/1 'Lilita One', sans-serif; }
+  .price .per { margin-top: 8px; font-weight: 600; }
+  .price .small { margin-top: 4px; font-size: 14px; color: var(--fg2); }
+  .price.usd .big { color: var(--green); }
+  .price.rbx .big { color: #0b6cf5; }
+  .info { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .info > div { padding: 20px 22px; border: 2px solid var(--line); border-radius: 22px; }
+  .info h3 { margin: 0 0 8px; font: 400 22px 'Lilita One', sans-serif; }
+  .info p { margin: 0; color: var(--fg2); }
+  .copy { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #5865f2; color: #fff; border: 0; border-radius: 10px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; }
+  .copy:hover { background: #4752c4; }
+  .pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .pay span { padding: 6px 12px; background: var(--card); border-radius: 999px; font-size: 14px; font-weight: 600; }
+
+  /* faq */
+  .faq { margin-top: 50px; padding-bottom: 80px; }
+  .faq .label { text-align: center; color: var(--fg3); font-size: 13px; font-weight: 600; letter-spacing: 3px; }
+  .qa { max-width: 680px; margin: 18px auto 0; }
+  .qa .q { margin: 22px 0 4px; font-weight: 700; }
+  .qa .q.red { color: var(--red); }
+  .qa .q.green { color: var(--green); }
+  .qa .a { margin: 0; color: var(--fg2); }
+
+  /* tldr */
+  .tldr-card { max-width: 620px; text-align: center; }
+  .tldr-card h2 { font-size: clamp(40px, 7vw, 60px); }
+  .tldr-card p { font-size: 19px; line-height: 1.6; margin: 18px 0 0; }
+  .tldr-card b { color: var(--accent); }
+  .tldr-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
+  .btn { padding: 12px 20px; border-radius: 12px; border: 2px solid var(--fg); background: var(--fg); color: var(--bg); font: 600 15px 'Poppins', sans-serif; cursor: pointer; transition: transform 0.15s ease-out; }
+  .btn.ghost { background: transparent; color: var(--fg); }
+  .btn:hover { transform: scale(1.04); }
+
+  /* the player at the bottom */
+  #player {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    z-index: 50;
+    width: min(560px, calc(100vw - 24px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: #141416;
+    color: #fff;
+    border-radius: 16px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+    transform: translate(-50%, 220%);
+    visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s 0.4s;
+  }
+  #player.on { transform: translate(-50%, 0); visibility: visible; transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  #p-art { width: 44px; height: 44px; flex: none; border-radius: 8px; background: #333 center / cover; }
+  #p-mid { flex: 1; min-width: 0; }
+  #p-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #p-bar { position: relative; height: 5px; margin-top: 8px; border-radius: 3px; background: #3a3a40; cursor: pointer; }
+  #p-bar::before { content: ''; position: absolute; inset: -8px 0; }
+  #p-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--accent); }
+  #player button { flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #fff; color: #141416; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #player button svg { width: 16px; height: 16px; fill: currentColor; }
+  #p-close { background: transparent !important; color: #aaa !important; }
+  #p-time { flex: none; font-size: 12px; color: #aaa; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 700px) {
+    .games { grid-template-columns: 1fr; max-width: 360px; margin-left: auto; margin-right: auto; }
+    .games .song:nth-child(2) { margin-top: 0; }
+    .genres .song:nth-child(odd), .genres .song:nth-child(even) { margin: 0; }
+    .genres .song .art { width: 100px; }
+    .art-wall .song { width: 230px; margin: 0 !important; }
+    .prices, .info { grid-template-columns: 1fr; }
+    nav { gap: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #track { transition: none; } }
 </style>
 </head>
 <body>
-  <h1>Hello World</h1>
+<div id="track">
+  <!-- ================= THE PORTFOLIO ================= -->
+  <div class="page" id="main-page">
+    <header class="col">
+      <img id="banner" src="toastbanner.png" alt="Toast" onerror="this.style.display='none';document.getElementById('banner-fallback').style.display='block'">
+      <div id="banner-fallback">TOAST</div>
+      <nav>
+        <a class="home" href="../" title="Back to the main site" aria-label="Back to the main site">🏠</a>
+        <a href="#prices">Prices</a>
+        <button id="to-tldr" type="button">TLDR</button>
+      </nav>
+    </header>
+
+    <main class="col">
+      <section>
+        <h2>Made music for many cool games!</h2>
+        <p class="lead">for example:</p>
+        <div class="games">
+          <button class="song" data-url="https://soundcloud.com/utlc-extras/al-dente" data-label="Undertale: Last Corridor"></button>
+          <button class="song" data-url="https://soundcloud.com/toast_03/mus_chimera-original-theme" data-label="Undertale: Destroyed Timelines"></button>
+          <button class="song" data-url="https://soundcloud.com/toast02/undertale-awakening-violence-execution" data-label="Undertale: Awakening"></button>
+        </div>
+      </section>
+
+      <section>
+        <h2>I specialize in Rock, Metal and Electronic music!</h2>
+        <p class="lead">(also orchestral but that one not so much)</p>
+        <div class="genres">
+          <button class="song" data-url="https://soundcloud.com/toast_03/reluctant-judgement-iv"></button>
+          <button class="song" data-url="https://soundcloud.com/toast_03/asgore"></button>
+          <button class="song" data-url="https://soundcloud.com/im_kit/synths4ever"></button>
+          <button class="song" data-url="https://soundcloud.com/toast_03/karmic-brine-original-theme"></button>
+        </div>
+      </section>
+
+      <section>
+        <h2>I also draw and make my own thumbnails!!</h2>
+        <div class="art-wall">
+          <button class="song" data-url="https://soundcloud.com/toast_03/mindless-soulless"></button>
+          <button class="song" data-url="https://soundcloud.com/toast_03/megaloglamour-2026-halloween"></button>
+          <button class="song" data-url="https://soundcloud.com/toast_03/dynami"></button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Even distribute my music to many many music platforms such as:</h2>
+        <div class="platforms">
+          <a href="https://open.spotify.com/artist/1LVkmxubewjyPnMDTd29on" target="_blank" rel="noopener noreferrer"><img src="../streaming/spotify.webp" alt="">Spotify</a>
+          <a href="https://music.apple.com/us/artist/toastw/1863226687" target="_blank" rel="noopener noreferrer"><img src="../streaming/APmusic.svg" alt="">Apple Music</a>
+          <a href="https://www.amazon.com/music/player/artists/B0GBNZZD46/toastw" target="_blank" rel="noopener noreferrer"><img src="../streaming/amazonm.png" alt="">Amazon Music</a>
+          <a href="https://www.deezer.com/us/artist/363270442" target="_blank" rel="noopener noreferrer"><img src="../streaming/deezer.png" alt="">Deezer</a>
+          <a href="https://soundcloud.com/toast_03" target="_blank" rel="noopener noreferrer"><img src="../streaming/SCI.jpg" alt="">SoundCloud</a>
+          <a href="https://www.youtube.com/@ToastSC" target="_blank" rel="noopener noreferrer"><img src="../toast/YCON.png" alt="">YouTube</a>
+          <a href="https://www.tiktok.com/@toastsians" target="_blank" rel="noopener noreferrer"><img src="../toast/TICON.png" alt="">TikTok</a>
+          <a href="https://toastsc.newgrounds.com/" target="_blank" rel="noopener noreferrer"><img src="../streaming/NG.png" alt="">Newgrounds</a>
+        </div>
+      </section>
+
+      <!-- ---------- prices ---------- -->
+      <section id="prices">
+        <h2>Prices</h2>
+        <div class="prices">
+          <div class="price usd">
+            <div class="big">$80</div>
+            <div class="per">per 2 minutes</div>
+            <div class="small">that's $40 per minute</div>
+          </div>
+          <div class="price rbx">
+            <div class="big">20k Robux</div>
+            <div class="per">per 1 minute</div>
+            <div class="small">&nbsp;</div>
+          </div>
+        </div>
+        <div class="info">
+          <div>
+            <h3>Contact me on Discord</h3>
+            <p>for commissions, my username is <b>toastworks</b></p>
+            <button class="copy" id="copy" type="button">Copy username</button>
+          </div>
+          <div>
+            <h3>Payment</h3>
+            <p>I take:</p>
+            <div class="pay"><span>PayPal</span><span>Ko-fi</span><span>Roblox</span><span>Steam</span></div>
+          </div>
+        </div>
+
+        <div class="faq">
+          <div class="label">FAQ</div>
+          <div class="qa">
+            <p class="q red">Q - Why 40 bucks per 1 minute? that's so absurd and i hate you</p>
+            <p class="a">A - Welp that's just how much i believe my work is worth, if you find that i am too expensive just don't commission me please!</p>
+            <p class="q green">Q - Do you do any free work at all?</p>
+            <p class="a">A - Yes!!!! i do, and i love helping new devs work on their fangames, so never be scared to reach out and ask me on discord if you want to!!!!</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= THE TLDR ================= -->
+  <div class="page" id="tldr-page" aria-hidden="true">
+    <div class="tldr-card">
+      <h2>TLDR</h2>
+      <p>Hi im toast! i charge <b>40 bucks</b> or <b>20k robux</b> per 1 minute of a song!</p>
+      <p>I also like helping devs work on new games, so if you ever wanna ask for help and think your game is worth it, don't be afraid to add me on discord!!!</p>
+      <div class="tldr-btns">
+        <button class="btn" id="tldr-prices" type="button">See the prices</button>
+        <button class="btn ghost" id="tldr-back" type="button">Back to commissions</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- the player -->
+<div id="player" aria-live="polite">
+  <div id="p-art"></div>
+  <div id="p-mid"><div id="p-title"></div><div id="p-bar"><i id="p-fill"></i></div></div>
+  <span id="p-time"></span>
+  <button id="p-play" type="button" aria-label="Pause"></button>
+  <button id="p-close" type="button" aria-label="Stop"><svg viewBox="0 0 24 24"><path d="M18.3 5.7 12 12l6.3 6.3-1.4 1.4L10.6 13.4 4.3 19.7 2.9 18.3 9.2 12 2.9 5.7 4.3 4.3l6.3 6.3 6.3-6.3z"/></svg></button>
+</div>
+<iframe id="sc" title="" tabindex="-1" aria-hidden="true" allow="autoplay" style="position:fixed;left:-9999px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;"></iframe>
+
+<script>
+  var PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+  var PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
+
+  /* ---------- TLDR: the whole page slides left ---------- */
+  var track = document.getElementById('track'), mainPage = document.getElementById('main-page'), tldrPage = document.getElementById('tldr-page');
+  var tT = 0;
+  function showTldr(on, then) {
+    clearTimeout(tT);
+    tldrPage.setAttribute('aria-hidden', String(!on));
+    mainPage.setAttribute('aria-hidden', String(on));
+    if (on) {
+      track.classList.add('tldr');                          // the TLDR stays pinned on screen while it slides in
+      tT = setTimeout(function () { mainPage.style.height = '100vh'; mainPage.style.overflow = 'hidden'; window.scrollTo(0, 0); }, 760);
+    } else {
+      mainPage.style.height = ''; mainPage.style.overflow = '';
+      if (then) then();
+      track.classList.remove('tldr');
+    }
+  }
+  document.getElementById('to-tldr').onclick = function () { showTldr(true); };
+  document.getElementById('tldr-back').onclick = function () { showTldr(false, function () { window.scrollTo(0, 0); }); };
+  document.getElementById('tldr-prices').onclick = function () {
+    showTldr(false, function () { window.scrollTo(0, document.getElementById('prices').getBoundingClientRect().top + window.scrollY - 20); });
+  };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && track.classList.contains('tldr')) showTldr(false); });
+
+  document.getElementById('copy').onclick = function () {
+    var b = this;
+    function done() { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy username'; }, 1500); }
+    if (navigator.clipboard) navigator.clipboard.writeText('toastworks').then(done, function () { b.textContent = 'toastworks'; });
+    else b.textContent = 'toastworks';
+  };
+
+  /* ---------- the song cards: artwork + title straight from SoundCloud ---------- */
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.song'));
+  cards.forEach(function (c) {
+    c.innerHTML = '<span class="art"><span class="ph">loading...</span><span class="play">' + PLAY + '</span></span><span class="title"></span><span class="sub"></span>';
+    c.setAttribute('aria-label', 'Play ' + (c.dataset.label || 'song'));
+    c.querySelector('.title').textContent = c.dataset.label || '';
+  });
+  function setInfo(c, info) {
+    c._info = info;
+    var art = c.querySelector('.art'), ph = c.querySelector('.ph');
+    if (info.art) { art.style.backgroundImage = 'url("' + info.art.replace(/"/g, '%22') + '")'; ph.remove(); }
+    else if (ph) ph.textContent = info.title || '';
+    var t = c.querySelector('.title'), s = c.querySelector('.sub');
+    if (c.dataset.label) s.textContent = info.title || '';
+    else t.textContent = info.title || '';
+    c.setAttribute('aria-label', 'Play ' + (c.dataset.label || info.title || 'song'));
+  }
+  function cleanTitle(t, author) {                     // "Song by Artist" -> "Song"
+    t = String(t || '');
+    if (author && t.slice(-(' by ' + author).length) === ' by ' + author) t = t.slice(0, -(' by ' + author).length);
+    return t;
+  }
+  function oembed(url) {
+    var api = 'https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(url);
+    return fetch(api).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).catch(function () {
+      return new Promise(function (ok, bad) {          // plan B: the same lookup as a script
+        var cb = 'oe' + Math.random().toString(36).slice(2), s = document.createElement('script');
+        var t = setTimeout(function () { clean(); bad(); }, 8000);
+        function clean() { clearTimeout(t); delete window[cb]; s.remove(); }
+        window[cb] = function (d) { clean(); ok(d); };
+        s.onerror = function () { clean(); bad(); };
+        s.src = 'https://soundcloud.com/oembed?format=js&callback=' + cb + '&url=' + encodeURIComponent(url);
+        document.head.appendChild(s);
+      });
+    }).then(function (d) {
+      return { title: cleanTitle(d.title, d.author_name), art: (d.thumbnail_url || '').replace('-t500x500', '-t500x500') };
+    });
+  }
+
+  /* ---------- the player: one hidden SoundCloud player, controlled from the cards and the bar ---------- */
+  var widget = null, widgetReady = false, nowCard = null, dur = 0, isPlaying = false, queued = null;
+  var player = document.getElementById('player'), pPlay = document.getElementById('p-play');
+  function fmt(ms) { var t = Math.max(0, Math.floor(ms / 1000)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+  function paint() {
+    cards.forEach(function (c) {
+      var on = c === nowCard && isPlaying;
+      c.classList.toggle('playing', on);
+      c.querySelector('.play').innerHTML = on ? PAUSE : PLAY;
+    });
+    pPlay.innerHTML = isPlaying ? PAUSE : PLAY;
+    pPlay.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+  }
+  function playCard(c) {
+    if (c === nowCard && widget) { widget.toggle(); return; }
+    nowCard = c; isPlaying = false; dur = 0;
+    var info = c._info || {};
+    document.getElementById('p-title').textContent = (c.dataset.label ? c.dataset.label + ' · ' : '') + (info.title || '');
+    document.getElementById('p-art').style.backgroundImage = info.art ? 'url("' + info.art + '")' : '';
+    document.getElementById('p-fill').style.width = '0';
+    document.getElementById('p-time').textContent = '';
+    player.classList.add('on');
+    paint();
+    if (!widget) { queued = c.dataset.url; startWidget(c.dataset.url); return; }
+    widget.load(c.dataset.url, { auto_play: true, callback: function () { widget.getDuration(function (d) { dur = d; }); widget.play(); } });
+  }
+  function startWidget(url) {
+    var go = function () {
+      var f = document.getElementById('sc');
+      f.src = 'https://w.soundcloud.com/player/?auto_play=true&url=' + encodeURIComponent(url);
+      widget = SC.Widget(f);
+      var E = SC.Widget.Events;
+      widget.bind(E.READY, function () { widgetReady = true; widget.getDuration(function (d) { dur = d; }); widget.play(); });
+      widget.bind(E.PLAY, function () { isPlaying = true; widget.getDuration(function (d) { dur = d; }); paint(); });
+      widget.bind(E.PAUSE, function () { isPlaying = false; paint(); });
+      widget.bind(E.FINISH, function () { isPlaying = false; paint(); });
+      widget.bind(E.PLAY_PROGRESS, function (e) {
+        if (!dur) return;
+        document.getElementById('p-fill').style.width = Math.min(100, e.currentPosition / dur * 100) + '%';
+        document.getElementById('p-time').textContent = fmt(e.currentPosition) + ' / ' + fmt(dur);
+      });
+    };
+    if (window.SC && SC.Widget) go();
+    else {
+      var s = document.createElement('script');
+      s.src = 'https://w.soundcloud.com/player/api.js';
+      s.onload = go;
+      document.head.appendChild(s);
+    }
+  }
+  cards.forEach(function (c) { c.addEventListener('click', function () { playCard(c); }); });
+  pPlay.onclick = function () { if (widget) widget.toggle(); };
+  document.getElementById('p-close').onclick = function () { if (widget) widget.pause(); nowCard = null; isPlaying = false; paint(); player.classList.remove('on'); };
+  document.getElementById('p-bar').addEventListener('click', function (e) {
+    if (!widget || !dur) return;
+    var r = this.getBoundingClientRect();
+    widget.seekTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur);
+  });
+  document.addEventListener('keydown', function (e) {    // space = pause / resume
+    if ((e.key !== ' ' && e.code !== 'Space') || e.repeat || !widget || !nowCard) return;
+    if (e.target.closest && e.target.closest('button, a, input, textarea')) return;
+    e.preventDefault(); widget.toggle();
+  });
+  paint();
+
+  // fetch the artwork, a few at a time
+  (function next(i) {
+    if (i >= cards.length) return;
+    var c = cards[i];
+    oembed(c.dataset.url).then(function (info) { setInfo(c, info); }, function () { setInfo(c, { title: c.dataset.label ? '' : c.dataset.url.split('/').pop().replace(/-/g, ' '), art: '' }); })
+      .then(function () { next(i + 3); });
+  })(0);
+  [1, 2].forEach(function (k) { (function next(i) { if (i >= cards.length) return; var c = cards[i];
+    oembed(c.dataset.url).then(function (info) { setInfo(c, info); }, function () { setInfo(c, { title: c.dataset.label ? '' : c.dataset.url.split('/').pop().replace(/-/g, ' '), art: '' }); })
+      .then(function () { next(i + 3); }); })(k); });
+</script>
 </body>
 </html>
