@@ -449,16 +449,31 @@
   #about .wrap { max-width: 1240px; margin: 0 auto; }
   .ab-hi { margin: 0; font: 400 clamp(26px, 8vw, 114px)/1.05 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; }
   .ab-hi .w { display: inline-block; white-space: nowrap; margin: 0 0.11em; }
-  .ab-hi .l { display: inline-block; color: var(--lc); text-shadow: 0.035em 0.035em 0 #141416, 0.06em 0.06em 0 #141416; animation: abWave 1.7s ease-in-out infinite; animation-delay: calc(var(--n) * 0.075s); }
+  .ab-hi .l { display: inline-block; color: var(--lc); text-shadow: 0.035em 0.035em 0 #141416, 0.06em 0.06em 0 #141416; animation: abWave 4.2s ease-in-out infinite; animation-delay: calc(var(--n) * 0.07s); }
   :root:not([data-theme="light"]) .ab-hi .l { text-shadow: 0.05em 0.05em 0 rgba(255, 255, 255, 0.25); }
   .ab-hi .l:hover { animation-play-state: paused; scale: 1.25; rotate: -10deg; transition: scale 0.15s, rotate 0.15s; }
-  @keyframes abWave { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-0.17em) rotate(3deg); } }
+  @keyframes abWave { 0%, 24%, 100% { transform: none; } 12% { transform: translateY(-0.1em); } }
   .ab-p { max-width: 980px; margin: clamp(26px, 4vh, 46px) auto 0; font: 400 clamp(23px, 2.9vw, 44px)/1.32 'Caveat Brush', cursive; text-wrap: balance; }
   .ab-p b { font: 400 0.86em/1 'Press Start 2P', monospace; vertical-align: -0.14em; }
   .ab-hl { padding: 0 0.22em; border-radius: 6px 14px 7px 12px; color: #141416; background: linear-gradient(var(--hc), var(--hc)) no-repeat 0 0 / 0% 100%; transition: background-size 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) 0.35s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .ab-in .ab-hl { background-size: 100% 100%; }
   :root:not([data-theme="light"]) .ab-hl { color: var(--fg); transition: background-size 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) 0.35s, color 0.3s 0.6s; }
   :root:not([data-theme="light"]) .ab-in .ab-hl { color: #141416; }
+  .ab-cat1 { height: 1.3em; width: auto; vertical-align: -0.36em; border-radius: 0.16em; box-shadow: 0.05em 0.05em 0 #141416; }
+  .ab-cat1.still { animation: catShake 0.28s linear infinite; }
+  .ab-muhe { height: 2.5em; width: auto; vertical-align: middle; border-radius: 0.4em; margin-left: 0.2em; }
+  @keyframes catShake { 0%, 100% { transform: translate(0, 0) scale(1.02); } 25% { transform: translate(-1.6%, 1.2%) scale(1.04); } 50% { transform: translate(1.4%, -1.4%) scale(1.01); } 75% { transform: translate(1%, 1.6%) scale(1.05); } }
+  .ab-card .em.cat { display: flex; align-items: center; justify-content: center; height: clamp(150px, 11vw, 190px); }
+  .ab-card .em.cat span { animation: none; height: 100%; }
+  .ab-no { display: block; height: 100%; width: auto; max-width: 270px; object-fit: cover; border-radius: 18px; }
+  .ab-no.still { animation: catShake 0.3s linear infinite; }
+  /* a cat you caught */
+  .cat-hold { position: fixed; left: 0; top: 0; z-index: 140; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; will-change: transform; }
+  .cat-hold.held { cursor: grabbing; }
+  .cat-hold > * { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .cat-hold.photo > * { border-radius: 18px; }
+  .cat-hold .still { animation: catShake 0.24s linear infinite; }
+  .cat-ash { position: fixed; z-index: 140; pointer-events: none; }
   /* skills: stickers you can grab and throw around */
   .ab-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 24px; margin: 40px auto 0; max-width: 1080px; }
   .ab-skills span {
@@ -480,7 +495,7 @@
   .ab-road .run { position: absolute; bottom: 24px; left: 0; font: 400 46px/1 sans-serif; transform: translateX(-50%); transition: left 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
   .ab-road.ab-in .run { left: 93%; }
   .ab-road .run i { display: inline-block; font-style: normal; animation: abRun 0.42s ease-in-out infinite alternate; }
-  @keyframes abRun { from { transform: rotate(-13deg); } to { transform: translateY(-9px) rotate(13deg); } }
+  @keyframes abRun { from { transform: rotate(-7deg); } to { transform: translateY(-5px) rotate(7deg); } }
   .ab-road .end { position: absolute; right: -6px; top: -48px; translate: 60% 0; font: 400 26px/1 'Press Start 2P', monospace; }
   .ab-sub { margin: 18px 0 0; font: 400 clamp(17px, 1.7vw, 24px)/1.2 'Bungee', sans-serif; }
   /* the three big things */
@@ -497,9 +512,9 @@
   .ab-card .no { font: 400 clamp(15px, 1.35vw, 20px)/1 'Press Start 2P', monospace; transform: translateZ(24px); }
   .ab-card .em { font: 400 clamp(84px, 8.4vw, 132px)/1 sans-serif; transform: translateZ(70px); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.3)); }
   .ab-card .em span { display: inline-block; animation: abFloat 2.6s ease-in-out infinite; }
-  @keyframes abFloat { 50% { transform: translateY(-10px) rotate(6deg); } }
+  @keyframes abFloat { 50% { transform: translateY(-7px) rotate(2deg); } }
   .ab-card .ti { font: 400 clamp(21px, 2.15vw, 34px)/1.12 'Bungee', sans-serif; text-transform: uppercase; overflow-wrap: anywhere; transform: translateZ(42px); }
-  .ab-card .go { font: 400 clamp(19px, 1.7vw, 25px)/1.1 'Caveat Brush', cursive; opacity: 0.95; transform: translateZ(24px); }
+  .ab-card .go { max-width: 100%; overflow-wrap: anywhere; font: 400 clamp(19px, 1.7vw, 25px)/1.1 'Caveat Brush', cursive; opacity: 0.95; transform: translateZ(24px); }
   .ab-c1 { --c: linear-gradient(150deg, #ffc93c, #ff7a18 60%, #ff4d4d); --d: #a33300; }
   .ab-c2 { --c: linear-gradient(150deg, #6ee7ff, #3d8bff 55%, #6a4dff); --d: #2a2a9c; }
   .ab-c3 { --c: repeating-linear-gradient(45deg, #1b1b22 0 22px, #25252f 22px 44px); --d: #000; }
@@ -522,7 +537,7 @@
     .top-links { gap: 12px 20px; } .top-links a, .top-links button { font-size: 13px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ab-hi .l, .ab-road .fill, .ab-road .run i, .ab-card .em span, #about-peek span, .ab-c3.nope { animation: none; }
+    .ab-hi .l, .ab-cat1.still, .ab-no.still, .ab-road .fill, .ab-road .run i, .ab-card .em span, #about-peek span, .ab-c3.nope { animation: none; }
     .ab-pop { opacity: 1; translate: 0 0; transition: none; } #contact-view, #contact-view.open { transition: none; }
   }
 </style>
@@ -2873,21 +2888,21 @@
 <!-- ====== ABOUT ME ====== -->
 <section id="about">
   <div class="wrap">
-    <h2 class="ab-hi ab-pop" aria-label="Hi everyone!!!"><span class="w" aria-hidden="true"><span class="l" style="--n:0;--lc:#ff3d7f">H</span><span class="l" style="--n:1;--lc:#ff8a3d">i</span></span> <span class="w" aria-hidden="true"><span class="l" style="--n:2;--lc:#ffd23f">e</span><span class="l" style="--n:3;--lc:#3ddc84">v</span><span class="l" style="--n:4;--lc:#5ad1ff">e</span><span class="l" style="--n:5;--lc:#a47bff">r</span><span class="l" style="--n:6;--lc:#ff3d7f">y</span><span class="l" style="--n:7;--lc:#ff8a3d">o</span><span class="l" style="--n:8;--lc:#ffd23f">n</span><span class="l" style="--n:9;--lc:#3ddc84">e</span><span class="l" style="--n:10;--lc:#5ad1ff">!</span><span class="l" style="--n:11;--lc:#a47bff">!</span><span class="l" style="--n:12;--lc:#ff3d7f">!</span></span> <span class="w" aria-hidden="true"><span class="l" style="--n:13;text-shadow:none">👋</span></span></h2>
-    <p class="ab-p ab-pop">im <b>TOAST</b> 🍞 and i've been making music for <span class="ab-hl" style="--hc:#ffd23f">around 3 years now!!</span> 🎶</p>
+    <h2 class="ab-hi ab-pop" aria-label="Hi everyone!!!"><span class="w" aria-hidden="true"><span class="l" style="--n:0;--lc:#ff3d7f">H</span><span class="l" style="--n:1;--lc:#ff8a3d">i</span></span> <span class="w" aria-hidden="true"><span class="l" style="--n:2;--lc:#ffd23f">e</span><span class="l" style="--n:3;--lc:#3ddc84">v</span><span class="l" style="--n:4;--lc:#5ad1ff">e</span><span class="l" style="--n:5;--lc:#a47bff">r</span><span class="l" style="--n:6;--lc:#ff3d7f">y</span><span class="l" style="--n:7;--lc:#ff8a3d">o</span><span class="l" style="--n:8;--lc:#ffd23f">n</span><span class="l" style="--n:9;--lc:#3ddc84">e</span><span class="l" style="--n:10;--lc:#5ad1ff">!</span><span class="l" style="--n:11;--lc:#a47bff">!</span><span class="l" style="--n:12;--lc:#ff3d7f">!</span></span> <span class="w" aria-hidden="true"><img class="ab-cat1" src="cats/cat1.gif" onerror="this.onerror=null;this.src='cats/cat1.jpg';this.classList.add('still')" alt=""></span></h2>
+    <p class="ab-p ab-pop">im <b>TOAST</b> 🍞 and i've been making music for <span class="ab-hl" style="--hc:#ffd23f">around 3 years now!!</span></p>
     <p class="ab-p ab-pop">my experience ranges from:</p>
     <div class="ab-skills ab-pop" id="ab-skills">
-      <span style="--k:#ffd23f;--r:-4deg"><i>🎹</i>making music</span>
-      <span style="--k:#ff9ecb;--r:3deg"><i>✏️</i>drawing</span>
-      <span style="--k:#8be8ff;--r:-2deg"><i>🎬</i>animating</span>
-      <span style="--k:#b9f28a;--r:4deg"><i>🧊</i>3d modeling</span>
-      <span style="--k:#ffb366;--r:-3deg"><i>🍞</i>being a toast!!</span>
+      <span style="--k:#ffd23f;--r:-2deg"><i>🎹</i>making music</span>
+      <span style="--k:#ff9ecb;--r:1.5deg"><i>✏️</i>drawing</span>
+      <span style="--k:#8be8ff;--r:-1deg"><i>🎬</i>animating</span>
+      <span style="--k:#b9f28a;--r:2deg"><i>🧊</i>3d modeling</span>
+      <span style="--k:#ffb366;--r:-1.5deg"><i>🍞</i>being a toast!!</span>
     </div>
-    <p class="ab-hint ab-pop">(psst, you can throw these around)</p>
-    <p class="ab-p ab-pop">im 17 right now and <span class="ab-hl" style="--hc:#ff9ecb">not planning on stopping art anytime soon</span> 🎨 there's only more stuff to come and im <span class="ab-hl" style="--hc:#8be8ff">super super excited</span> to tell you all about it!! 🤩</p>
+    <p class="ab-hint ab-pop">(you can drag these around)</p>
+    <p class="ab-p ab-pop">im 17 right now and <span class="ab-hl" style="--hc:#ff9ecb">not planning on stopping art anytime soon</span>, there's only more stuff to come and im <span class="ab-hl" style="--hc:#8be8ff">super super excited</span> to tell you all about it!! 🤑🤑</p>
     <p class="ab-p ab-pop" style="margin-top:90px">for starters im <span class="ab-hl" style="--hc:#b9f28a">so close to hitting 2k followers</span> 🎉</p>
     <div class="ab-road ab-pop" aria-hidden="true"><div class="fill"></div><div class="run"><i>🍞</i></div><div class="end">2K🏁</div></div>
-    <p class="ab-p ab-pop">and im planning to release <span class="ab-hl" style="--hc:#ffd23f">3 big things</span> on that day, but one must remain a secret for now.. 🤫</p>
+    <p class="ab-p ab-pop">and im planning to release <span class="ab-hl" style="--hc:#ffd23f">3 big things</span> on that day, but one must remain a secret for now.. <img class="ab-muhe" src="cats/muhehehe.gif" alt="muehehe"></p>
     <div class="ab-three">
       <a class="ab-card ab-c1 ab-pop" href="vol1.2/"><span class="no">FIRST ONE</span><span class="em"><span>📦</span></span><span class="ti">Toast vol1.2<br>the sample pack</span><span class="go">take a look →</span></a>
       <button class="ab-card ab-c2 ab-pop" type="button" id="ab-picked" style="--w:0.12s"><span class="no">SECOND ONE</span><span class="em"><span>🎤</span></span><span class="ti">a song that you guys picked for me to do!!!</span><span class="go">see the results →</span></button>
@@ -6576,7 +6591,7 @@
     }
   }
   // gives back a canvas that plays the gif without its background, or null where the browser can't do it
-  async function playCutGif(src) {
+  async function playCutGif(src, keepBackground) {
     if (!window.ImageDecoder) return null;
     const open = async function (from) {
       const d = new ImageDecoder({ data: (await loadGif(from)).slice(0), type: 'image/gif' });
@@ -6598,9 +6613,11 @@
       g.drawImage(image, 0, 0, el.width, el.height);
       const ms = (image.duration || 100000) / 1000;
       image.close();
-      const im = g.getImageData(0, 0, el.width, el.height);
-      cutBackground(im, el.width, el.height);
-      g.putImageData(im, 0, 0);
+      if (!keepBackground) {
+        const im = g.getImageData(0, 0, el.width, el.height);
+        cutBackground(im, el.width, el.height);
+        g.putImageData(im, 0, 0);
+      }
       f = (f + 1) % total;
       return ms;
     };
@@ -6626,6 +6643,220 @@
     gifTimer = setTimeout(showSideGif, delay);
   }
 
+  /* ----- catch a cat: click = it turns into another cat and crumbles to ash. Hold = boxing cat you can drag and throw ----- */
+  // name.gif is used when it's there, otherwise the still picture (which shakes a little)
+  const CATS = [['cats/cat1.gif', 'cats/cat1.jpg'], ['cats/cat2.gif', 'cats/cat2.jpg'], ['cats/cat3.gif', 'cats/cat3.jpg'], ['cats/cat4.gif', 'cats/cat4.jpg'], ['cats/muhehehe.gif'], ['cats/kitty.gif']];
+  const BOXER = ['cats/boxing.gif'];
+  let lastCat = -1;
+  function loadStill(src) {
+    return new Promise(function (ok, no) { const im = new Image(); im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
+  }
+  async function getCat(files) {
+    for (let i = 0; i < files.length; i++) {
+      try {
+        const gif = /\.gif$/.test(files[i]);
+        let el = null;
+        if (gif) { await loadGif(files[i]); el = await playCutGif(files[i], true); }
+        if (!el) { el = await loadStill(files[i]); if (!gif) el.className = 'still'; }
+        return el;
+      } catch (e) {}
+    }
+    return null;
+  }
+  let catsWarm = false;
+  function warmCats() {                                    // fetched when the first cat shows up, so catching one is instant
+    if (catsWarm) return;
+    catsWarm = true;
+    CATS.concat([BOXER]).forEach(function (c) { loadGif(c[0]).catch(function () { if (c[1]) { const im = new Image(); im.src = c[1]; } }); });
+  }
+
+  function makeCatchable(el) {
+    warmCats();
+    const hit = function (e) {                             // only the cat itself counts, not the empty space around it
+      const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      if (x < 0 || y < 0 || x > 1 || y > 1) return false;
+      if (el.tagName !== 'CANVAS') return true;
+      const w = el.width, h = el.height, r = 9, X = Math.max(0, Math.floor(x * w) - r), Y = Math.max(0, Math.floor(y * h) - r);
+      const d = el.getContext('2d').getImageData(X, Y, r * 2 + 1, r * 2 + 1).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 60) return true;
+      return false;
+    };
+    el.style.cursor = 'grab';
+    el.style.touchAction = 'none';
+    const track = function (e) {
+      if (!el.isConnected || el._caught) { window.removeEventListener('pointermove', track); return; }
+      el.style.pointerEvents = hit(e) ? 'auto' : 'none';
+    };
+    if (window.matchMedia('(hover: hover)').matches) window.addEventListener('pointermove', track, { passive: true });
+    else el.style.pointerEvents = 'auto';
+    el.addEventListener('pointerdown', function (e) {
+      if (e.button || el._caught) return;
+      e.preventDefault();
+      el._caught = true;
+      gifName = '';                                        // (a theme switch leaves it alone now)
+      const b = el.getBoundingClientRect();
+      const m = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, down: true };
+      let decided = false;
+      const move = function (ev) { m.x = ev.clientX; m.y = ev.clientY; if (Math.hypot(m.x - m.sx, m.y - m.sy) > 9) decide(true); };
+      const up = function () { m.down = false; decide(false); };
+      const decide = function (hold) {
+        if (decided) return;
+        decided = true;
+        clearTimeout(timer);
+        window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (hold) boxCat(el, m); else popCat(el, b);
+      };
+      const timer = setTimeout(function () { decide(true); }, 230);
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
+
+  function dropSideGif(el) { el._stop = true; el.remove(); }
+  function catDone(holder, pic) {
+    if (pic) pic._stop = true;
+    if (holder) holder.remove();
+    gifEl = null; gifName = '';
+    nextGif(5000 + Math.random() * 8000);
+  }
+
+  // clicked: another cat pops up in its place, then turns to ash
+  async function popCat(el, b) {
+    let n;
+    do { n = Math.floor(Math.random() * CATS.length); } while (n === lastCat);
+    lastCat = n;
+    const pic = await getCat(CATS[n]);
+    dropSideGif(el);
+    if (!pic) { catDone(null, null); return; }
+    const k = (pic.width || pic.naturalWidth) / (pic.height || pic.naturalHeight), H = 190, W = H * k;
+    const x = Math.max(10, Math.min(window.innerWidth - W - 26, b.left + b.width / 2 - W / 2)), y = Math.max(10, Math.min(window.innerHeight - H - 10, b.top + b.height / 2 - H / 2));
+    const holder = document.createElement('div');
+    holder.className = 'cat-hold photo';
+    holder.style.cssText = 'cursor:default;width:' + W + 'px;height:' + H + 'px;transform:translate(' + x + 'px,' + y + 'px)';
+    holder.appendChild(pic);
+    document.body.appendChild(holder);
+    gifEl = holder;
+    if (holder.animate) holder.animate([{ scale: '0.3' }, { scale: '1.18', offset: 0.55 }, { scale: '1' }], { duration: 330, easing: 'ease-out' });
+    setTimeout(function () { toAsh(holder, pic, x, y, W, H, 0, 18); }, 1300);
+  }
+
+  // held: the boxing cat hangs on your mouse, let go to throw it
+  async function boxCat(el, m) {
+    document.body.style.userSelect = document.body.style.webkitUserSelect = 'none';
+    const follow = function (ev) { m.x = ev.clientX; m.y = ev.clientY; };
+    const early = function () { m.down = false; };
+    window.addEventListener('pointermove', follow); window.addEventListener('pointerup', early); window.addEventListener('pointercancel', early);
+    const pic = await getCat(BOXER);
+    window.removeEventListener('pointermove', follow); window.removeEventListener('pointerup', early); window.removeEventListener('pointercancel', early);
+    document.body.style.userSelect = document.body.style.webkitUserSelect = '';
+    dropSideGif(el);
+    if (!pic) { catDone(null, null); return; }
+    const W = 330, H = W * (pic.height || pic.naturalHeight) / (pic.width || pic.naturalWidth);
+    const holder = document.createElement('div');
+    holder.className = 'cat-hold';
+    holder.style.width = W + 'px'; holder.style.height = H + 'px';
+    holder.appendChild(pic);
+    document.body.appendChild(holder);
+    gifEl = holder;
+    let x = m.x - W / 2, y = m.y - H / 2, vx = 0, vy = 0, rot = 0, held = false, freeAt = 0, last = performance.now(), over = false;
+    // the last few mouse positions tell how hard it is thrown
+    let trail = [];
+    const mv = function (ev) { m.x = ev.clientX; m.y = ev.clientY; trail.push([performance.now(), m.x, m.y]); if (trail.length > 12) trail.shift(); };
+    const stopHold = function () {
+      if (!held) return;
+      held = false;
+      holder.classList.remove('held');
+      document.body.style.userSelect = document.body.style.webkitUserSelect = '';
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', stopHold); window.removeEventListener('pointercancel', stopHold);
+      const now = performance.now(), t = trail.filter(function (p) { return now - p[0] < 110; });
+      if (t.length > 1) {
+        const a = t[0], z = t[t.length - 1], dt = Math.max(16, z[0] - a[0]) / 1000;
+        vx = Math.max(-3200, Math.min(3200, (z[1] - a[1]) / dt)); vy = Math.max(-3200, Math.min(3200, (z[2] - a[2]) / dt));
+      } else vx = vy = 0;
+      freeAt = now;
+    };
+    const grab = function () {
+      held = true; trail = [];
+      holder.classList.add('held');
+      document.body.style.userSelect = document.body.style.webkitUserSelect = 'none';
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', stopHold); window.addEventListener('pointercancel', stopHold);
+    };
+    holder.addEventListener('pointerdown', function (e) { if (over || e.button) return; e.preventDefault(); m.x = e.clientX; m.y = e.clientY; grab(); });   // you can catch it again mid-air
+    if (m.down) grab(); else freeAt = performance.now();
+    (function step(now) {
+      if (over) return;
+      const dt = Math.min(0.034, Math.max(0.001, (now - last) / 1000)); last = now;
+      const R = document.documentElement.clientWidth - W, B = window.innerHeight - H;
+      if (held) {
+        const nx = m.x - W / 2, ny = m.y - H / 2, k = 1 - Math.pow(0.0000001, dt);
+        rot += (Math.max(-28, Math.min(28, (nx - x) * 0.5)) - rot) * 0.2;
+        x += (nx - x) * k; y += (ny - y) * k;
+      } else {
+        vy += 1500 * dt;                                   // falls, and bounces off every side of the screen
+        x += vx * dt; y += vy * dt;
+        if (x < -W * 0.25) { x = -W * 0.25; vx = Math.abs(vx) * 0.78; }
+        if (x > R + W * 0.25) { x = R + W * 0.25; vx = -Math.abs(vx) * 0.78; }
+        if (y < 0) { y = 0; vy = Math.abs(vy) * 0.78; }
+        if (y > B) { y = B; vy = -Math.abs(vy) * 0.7; vx *= 0.9; if (Math.abs(vy) < 90) vy = 0; }
+        rot = y >= B && vy === 0 ? rot * 0.85 : rot + vx * dt * 0.35;
+        if (now - freeAt > 2600) { over = true; toAsh(holder, pic, x, y, W, H, rot, 0); return; }
+      }
+      holder.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)';
+      requestAnimationFrame(step);
+    })(performance.now());
+  }
+
+  // the picture crumbles from one side to the other, and the bits drift away as ash
+  function toAsh(holder, pic, x, y, W, H, rot, radius) {
+    const M = 230, S = 3, cw = Math.ceil(W), ch = Math.ceil(H), diag = rot ? Math.ceil(Math.hypot(cw, ch)) : 0;
+    const w = rot ? diag : cw, h = rot ? diag : ch, ox = x + W / 2 - w / 2, oy = y + H / 2 - h / 2;
+    const src = document.createElement('canvas'); src.width = w; src.height = h;
+    const g = src.getContext('2d', { willReadFrequently: true });
+    let px = null;
+    try {
+      g.translate(w / 2, h / 2); g.rotate(rot * Math.PI / 180);
+      if (radius && g.roundRect) { g.beginPath(); g.roundRect(-cw / 2, -ch / 2, cw, ch, radius); g.clip(); }
+      g.drawImage(pic, -cw / 2, -ch / 2, cw, ch);
+      px = g.getImageData(0, 0, w, h).data;
+    } catch (e) { catDone(holder, pic); return; }
+    const c = document.createElement('canvas');
+    c.className = 'cat-ash';
+    c.width = w + M * 2; c.height = h + M * 2;
+    c.style.left = (ox - M) + 'px'; c.style.top = (oy - M) + 'px';
+    const t = c.getContext('2d'), bits = [];
+    const dir = ox + w / 2 < window.innerWidth / 2 ? 1 : -1;   // blows toward the middle of the screen
+    for (let by = 0; by < h; by += S) for (let bx = 0; bx < w; bx += S) {
+      const q = (Math.min(h - 1, by + 1) * w + Math.min(w - 1, bx + 1)) * 4;
+      if (px[q + 3] < 60) continue;
+      const edge = dir > 0 ? 1 - bx / w : bx / w;               // starts on the side the wind goes to
+      bits.push({ x: bx, y: by, r: px[q], g: px[q + 1], b: px[q + 2], at: edge * 0.75 + (by / h) * 0.15 + Math.random() * 0.3, vx: dir * (30 + Math.random() * 120), vy: -(15 + Math.random() * 90), ph: Math.random() * 6.3, life: 0.6 + Math.random() * 0.6 });
+    }
+    document.body.appendChild(c);
+    holder.remove(); pic._stop = true;
+    gifEl = c;
+    const t0 = performance.now(), whole = src;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    (function frame(now) {
+      const T = (now - t0) / 1000;
+      let alive = false;
+      t.clearRect(0, 0, c.width, c.height);
+      bits.forEach(function (b) {
+        const a = T - b.at;
+        if (a < 0) { alive = true; return; }
+        if (!b.off) { b.off = true; g.clearRect(b.x, b.y, S, S); }
+        if (a > b.life) return;
+        alive = true;
+        const k = a / b.life, m = Math.min(1, k * 1.6), v = (b.r + b.g + b.b) / 3 * 0.55 + 38;    // the colour burns down to grey
+        t.globalAlpha = 1 - k * k;
+        t.fillStyle = 'rgb(' + (b.r + (v - b.r) * m | 0) + ',' + (b.g + (v - b.g) * m | 0) + ',' + (b.b + (v - b.b) * m | 0) + ')';
+        const z = S * (1 - k * 0.55);
+        t.fillRect(M + b.x + b.vx * a * (1 + a) + Math.sin(a * 6 + b.ph) * 9 * k, M + b.y + b.vy * a * (1 + a) + Math.cos(a * 5 + b.ph) * 6 * k, z, z);
+      });
+      t.globalAlpha = 1;
+      t.drawImage(whole, M, M);
+      if (alive) requestAnimationFrame(frame); else catDone(c, null);
+    })(performance.now());
+  }
+
   async function showSideGif() {
     if (document.hidden || gifEl || window.innerWidth <= 760) { nextGif(4000); return; }
     const name = GIF_NAMES[Math.floor(Math.random() * GIF_NAMES.length)];
@@ -6649,9 +6880,12 @@
     gifName = name;
     document.body.appendChild(el);
     requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('show'); }); });
+    makeCatchable(el);
     setTimeout(function () {
+      if (el._caught) return;
       el.classList.remove('show');                         // fades away
       setTimeout(function () {
+        if (el._caught) return;
         el._stop = true;
         el.remove();
         if (gifEl === el) { gifEl = null; gifName = ''; }
@@ -7890,7 +8124,7 @@
 
   /* the secret stays a secret */
   var sec = $('ab-secret'), st = $('ab-secret-t'), sg = $('ab-secret-g'), lock = $('ab-lock'), REAL = st.textContent, tries = 0, scr = 0;
-  var says = ['nope!! 🤫', 'nice try 😭', 'i said NO!!', 'its a SECRET!!', 'ok stop clicking 🍞', 'still no :3'], GL = '#%&@$*+=?!/<>';
+  var says = ['ummm nahh🤑', 'yeah nah bluddy buddy🥀', 'hell nawh😭😭', 'STOP CLICKINGGG', 'OMDGFDKJHDFGFDHFDHGFDJ STOOPP', 'are you like stupid', 'NO', 'how about no??'], last = -1, GL = '#%&@$*+=?!/<>';
   function scramble() {
     clearInterval(scr);
     if (reduce) return;
@@ -7901,10 +8135,24 @@
       st.textContent = REAL.split('').map(function (c, i) { return i < k - 6 ? c : GL[Math.floor(Math.random() * GL.length)]; }).join('');
     }, 45);
   }
+  // the cats that show up when you click it
+  var NOS = ['cats/no1.gif', 'cats/no2.gif', 'cats/no3.jpg', 'cats/no4.jpg', 'cats/no5.jpg', 'cats/no6.jpg'], lastNo = -1, warm = false;
+  var noImg = new Image(); noImg.alt = ''; noImg.className = 'ab-no';
+  function warmNos() { if (warm) return; warm = true; NOS.forEach(function (n) { new Image().src = n; }); }
+  if (window.IntersectionObserver) { var nio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { warmNos(); nio.disconnect(); } }, { rootMargin: '600px' }); nio.observe(sec); }
   sec.addEventListener('pointerenter', scramble);
   sec.addEventListener('click', function () {
-    sg.textContent = says[tries++ % says.length];
-    lock.textContent = ['🔐', '🙅', '👀', '🔒'][tries % 4];
+    var pick;                                               // random, but never the same one twice in a row
+    do { pick = Math.floor(Math.random() * says.length); } while (pick === last);
+    last = pick; tries++;
+    sg.textContent = says[pick];
+    var c;
+    do { c = Math.floor(Math.random() * NOS.length); } while (c === lastNo);
+    lastNo = c;
+    warmNos();
+    noImg.src = NOS[c];
+    noImg.classList.toggle('still', !/\.gif$/.test(NOS[c]));
+    if (!noImg.parentNode) { lock.textContent = ''; lock.parentNode.classList.add('cat'); lock.appendChild(noImg); }
     sec.classList.remove('nope'); void sec.offsetWidth; sec.classList.add('nope');
     scramble();
   });
