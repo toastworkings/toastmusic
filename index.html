@@ -5,13 +5,134 @@
 <link rel="icon" href="/siteicon.ico">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toast</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&display=swap" rel="stylesheet">
 <script>
   // intro: hide everything until the opening animation is set up (skipped for reduced motion)
-  try { if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('intro'); } catch (e) {}
+  document.documentElement.classList.add('gate');   // everything waits behind the TOAST button
 </script>
 <style>
   html.intro body > * { visibility: hidden; }
+  html.gate body > *:not(#gate):not(script) { visibility: hidden; }
+  html.gate, html.gate body { overflow: hidden; }
+
+  /* ---------- the TOAST button you click first ---------- */
+  #gate {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  html:not(.gate) #gate { pointer-events: none; }
+  #gate-btn {
+    padding: 16px 34px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 3px solid var(--fg);
+    border-radius: 0;
+    font: 900 34px/1 'Doto', 'Silkscreen', monospace;
+    letter-spacing: 6px;
+    cursor: pointer;
+    box-shadow: 6px 6px 0 var(--fg);
+    transition: transform 0.1s steps(2), box-shadow 0.1s steps(2), background 0.1s steps(2), color 0.1s steps(2);
+  }
+  #gate-btn:hover { background: var(--fg); color: var(--bg); }
+  #gate-btn:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--fg); }
+
+  /* ---------- the new front page ---------- */
+  #who-is-toast, #submit-box { display: none !important; }    /* the old title and the submission box are retired */
+  #hero { width: 100%; max-width: 1060px; padding: 70px 22px 90px; box-sizing: border-box; text-align: center; color: var(--fg); }
+  .glitch {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+    font: 900 clamp(64px, 15vw, 168px)/0.95 'Doto', 'Silkscreen', monospace;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+  }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .glitch::before { color: #ff1f5a; animation: glitchA 4.2s steps(1) infinite; }
+  .glitch::after { color: #00d2ff; animation: glitchB 4.2s steps(1) infinite; }
+  .glitch .g-inner { display: inline-block; animation: glitchMain 4.2s steps(1) infinite; }
+  @keyframes glitchMain {
+    0%, 70%, 74%, 90%, 92%, 100% { transform: none; }
+    71% { transform: translate(3px, -1px) skewX(-6deg); }
+    72% { transform: translate(-4px, 1px); }
+    73% { transform: translate(2px, 0) skewX(4deg); }
+    91% { transform: translate(-3px, 1px); }
+  }
+  @keyframes glitchA {
+    0%, 70%, 74%, 89%, 93%, 100% { opacity: 0; transform: none; clip-path: none; }
+    71% { opacity: 0.85; transform: translate(-6px, 0); clip-path: inset(10% 0 55% 0); }
+    72% { opacity: 0.85; transform: translate(5px, 2px); clip-path: inset(60% 0 8% 0); }
+    73% { opacity: 0.85; transform: translate(-3px, -2px); clip-path: inset(30% 0 35% 0); }
+    90% { opacity: 0.7; transform: translate(4px, 0); clip-path: inset(0 0 70% 0); }
+    91%, 92% { opacity: 0.7; transform: translate(-4px, 1px); clip-path: inset(75% 0 0 0); }
+  }
+  @keyframes glitchB {
+    0%, 70%, 74%, 89%, 93%, 100% { opacity: 0; transform: none; clip-path: none; }
+    71% { opacity: 0.85; transform: translate(6px, 1px); clip-path: inset(50% 0 20% 0); }
+    72% { opacity: 0.85; transform: translate(-5px, -1px); clip-path: inset(5% 0 70% 0); }
+    73% { opacity: 0.85; transform: translate(3px, 2px); clip-path: inset(40% 0 25% 0); }
+    90%, 91% { opacity: 0.7; transform: translate(-5px, 0); clip-path: inset(20% 0 50% 0); }
+    92% { opacity: 0.7; transform: translate(3px, -1px); clip-path: inset(65% 0 5% 0); }
+  }
+  .vgm { margin: 10px 0 0; font: 400 clamp(18px, 2.6vw, 28px)/1 'Silkscreen', monospace; letter-spacing: 0.35em; text-transform: uppercase; }
+  .facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; margin: 34px 0 0; }
+  .fact {
+    position: relative;
+    padding: 9px 26px;
+    font: 400 clamp(18px, 2.4vw, 26px)/1 'Archivo Black', sans-serif;
+    text-transform: uppercase;
+    color: var(--fg);
+    background: var(--bg);
+    /* a pixel-ish tag shape with notched corners */
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  }
+  .fact::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fg);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%,
+      3px 50%, 15.5px calc(100% - 3px), calc(100% - 15.5px) calc(100% - 3px), calc(100% - 3px) 50%, calc(100% - 15.5px) 3px, 15.5px 3px, 3px 50%, 0 50%);
+  }
+  .fact { isolation: isolate; }
+  .flag {
+    width: 62px; height: 40px; flex: none; border-radius: 8px; overflow: hidden;
+    border: 3px solid var(--fg);
+    background: linear-gradient(#fff 50%, #dc143c 50%);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 3px 3px 0 var(--fg);
+    animation: flagWave 3s ease-in-out infinite;
+  }
+  @keyframes flagWave { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .find { margin: 56px 0 0; font: 400 clamp(46px, 9vw, 104px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+  .links-row { display: flex; align-items: center; justify-content: center; gap: 46px; margin: 40px 0 0; }
+  .banner-wrap { flex: 1 1 0; max-width: 560px; min-width: 0; }
+  #banner-img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); transform: rotate(-2deg); transition: transform 0.3s ease-out; }
+  #banner-img:hover { transform: rotate(0) scale(1.02); }
+  .plat { display: grid; grid-template-columns: repeat(3, 76px); gap: 18px 22px; flex: none; }
+  .plat a {
+    width: 76px; height: 76px; display: flex; align-items: center; justify-content: center;
+    color: var(--fg); font-size: 46px; text-decoration: none; border-radius: 18px;
+    transition: transform 0.18s ease-out, background 0.18s;
+  }
+  .plat a:hover { transform: translateY(-5px) rotate(-6deg) scale(1.1); background: var(--surface2, rgba(127, 127, 127, 0.12)); }
+  .plat a.ng { font: 400 28px 'Archivo Black', sans-serif; }
+  @media (max-width: 760px) {
+    #hero { padding-top: 60px; }
+    .links-row { flex-direction: column; gap: 28px; }
+    .banner-wrap { width: 100%; }
+    .plat { grid-template-columns: repeat(4, 64px); gap: 12px; }
+    .plat a { width: 64px; height: 64px; font-size: 38px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag { animation: none; } }
 </style>
 <style>
   /* ---------- THEME (dark is the default, light is a full second palette) ---------- */
@@ -2269,16 +2390,38 @@
 <script>
   (function () {
     try {
-      if (localStorage.getItem('toast_theme') === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      if (localStorage.getItem('toast_theme') !== 'dark') document.documentElement.setAttribute('data-theme', 'light');   // white is the default now
     } catch (e) {}
   })();
 </script>
 </head>
 <body>
+<div id="gate"><button id="gate-btn" type="button">TOAST</button></div>
 
 <!-- ====== MAIN PAGE ====== -->
 <div id="main-view">
   <p id="who-is-toast">Toast</p>
+  <section id="hero">
+    <h1 class="glitch" data-text="TOAST"><span class="g-inner">TOAST</span></h1>
+    <p class="vgm">vgm artist</p>
+    <div class="facts">
+      <span class="fact">3 Y/musician</span>
+      <span class="flag" role="img" aria-label="Poland" title="Poland"></span>
+      <span class="fact">17 years old</span>
+    </div>
+    <h2 class="find">Find me on:</h2>
+    <div class="links-row">
+      <div class="banner-wrap"><img id="banner-img" src="Banner.png" alt="Toast banner"></div>
+      <nav class="plat" aria-label="Find me on">
+        <a href="https://discord.com/invite/nGv53p79jp" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord"></i></a>
+        <a href="https://soundcloud.com/toast_03" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud"><i class="fa-brands fa-soundcloud"></i></a>
+        <a href="https://open.spotify.com/artist/1LVkmxubewjyPnMDTd29on" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><i class="fa-brands fa-spotify"></i></a>
+        <a href="https://www.youtube.com/@ToastSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        <a href="https://www.tiktok.com/@toastsians" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+        <a href="https://music.apple.com/us/artist/toastw/1863226687" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music"><i class="fa-brands fa-apple"></i></a>
+      </nav>
+    </div>
+  </section>
 
   <div id="submit-box">
     <div id="blocked-msg"></div>
@@ -6760,6 +6903,32 @@
   });
   seg.addEventListener('mouseout', function (e) {
     if (!seg.contains(e.relatedTarget)) maybeHide();
+  });
+})();
+</script>
+<script>
+/* ---------- the TOAST button: click it and the whole site slides up from the bottom ---------- */
+(function () {
+  var root = document.documentElement, gate = document.getElementById('gate'), btn = document.getElementById('gate-btn');
+  if (!gate || !btn) { root.classList.remove('gate'); return; }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  btn.addEventListener('click', function () {
+    if (!root.classList.contains('gate')) return;
+    var H = window.innerHeight, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+    // top to bottom on the page: the higher things arrive first
+    var parts = Array.prototype.slice.call(document.querySelectorAll('#hero > .glitch, #hero > .vgm, #hero > .facts, #hero > .find, #hero .banner-wrap, #hero .plat'));
+    var extras = ['tab-zone', 'mp', 'settings', 'release-zone'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    root.classList.remove('gate');
+    if (!reduce && gate.animate) {
+      gate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { gate.remove(); };
+      parts.forEach(function (el, i) {
+        el.animate([{ transform: 'translateY(' + (H + 40) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration: 900 + i * 110, delay: i * 70, easing: EASE, fill: 'backwards' });
+      });
+      extras.forEach(function (el, i) {
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 600 + i * 80, easing: 'ease-out', fill: 'backwards' });
+      });
+    } else gate.remove();
   });
 })();
 </script>
