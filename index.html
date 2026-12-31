@@ -6699,7 +6699,7 @@
       const b = el.getBoundingClientRect();
       const m = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, down: true };
       let decided = false;
-      const move = function (ev) { m.x = ev.clientX; m.y = ev.clientY; if (Math.hypot(m.x - m.sx, m.y - m.sy) > 9) decide(true); };
+      const move = function (ev) { m.x = ev.clientX; m.y = ev.clientY; if (Math.hypot(m.x - m.sx, m.y - m.sy) > 14) decide(true); };
       const up = function () { m.down = false; decide(false); };
       const decide = function (hold) {
         if (decided) return;
@@ -6708,7 +6708,7 @@
         window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
         if (hold) boxCat(el, m); else popCat(el, b);
       };
-      const timer = setTimeout(function () { decide(true); }, 230);
+      const timer = setTimeout(function () { decide(true); }, 320);     // a slow click is still a click
       window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     });
   }
@@ -6733,7 +6733,7 @@
     const x = Math.max(10, Math.min(window.innerWidth - W - 26, b.left + b.width / 2 - W / 2)), y = Math.max(10, Math.min(window.innerHeight - H - 10, b.top + b.height / 2 - H / 2));
     const holder = document.createElement('div');
     holder.className = 'cat-hold photo';
-    holder.style.cssText = 'cursor:default;width:' + W + 'px;height:' + H + 'px;transform:translate(' + x + 'px,' + y + 'px)';
+    holder.style.cssText = 'cursor:default;width:' + W + 'px;height:' + H + 'px;left:' + x + 'px;top:' + y + 'px';     // (left / top, not transform: the pop-in would scale the position too)
     holder.appendChild(pic);
     document.body.appendChild(holder);
     gifEl = holder;
