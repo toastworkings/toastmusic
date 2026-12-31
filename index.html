@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toast</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Press+Start+2P&family=Dela+Gothic+One&family=Zen+Dots&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Press+Start+2P&family=Dela+Gothic+One&family=Orbitron:wght@900&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
 <script>
   // intro: hide everything until the opening animation is set up (skipped for reduced motion)
   document.documentElement.classList.add('gate');   // everything waits behind the TOAST button
@@ -252,7 +252,7 @@
     user-select: auto; -webkit-user-select: auto;
   }
   #main-view #release-panel::before { display: none; }
-  #main-view #release-label { scroll-margin-top: 80px; height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; text-align: left; justify-content: flex-start; font: 400 clamp(28px, 5.2vw, 104px)/1 'Zen Dots', 'Archivo Black', sans-serif; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
+  #main-view #release-label { scroll-margin-top: 80px; height: auto; margin: 0 0 clamp(14px, 2.6svh, 28px); cursor: default; pointer-events: none; text-align: left; justify-content: flex-start; font: 900 min(16.5svh, calc((100vw - var(--D) / 2 - 130px) / 5.75))/0.96 'Orbitron', 'Archivo Black', sans-serif; letter-spacing: -0.01em; -webkit-text-stroke: 0.03em currentColor; text-transform: uppercase; white-space: nowrap; }
   #main-view #release-label-text { animation: none; }
   #main-view #release-body { opacity: 1 !important; padding: 0; background: none; border: 0; box-shadow: none; }
   #main-view #release-main { display: block; margin: 0; }
@@ -328,7 +328,8 @@
 
   #main-view #release-title { font: 400 clamp(26px, 3.5vw, 66px)/1.25 'Dela Gothic One', 'Archivo Black', sans-serif; text-align: left; text-transform: uppercase; white-space: nowrap; overflow: visible; text-overflow: clip; max-width: none; }
   #main-view #release-time { display: none; }      /* no preview label */
-  #main-view #release-sub { margin-top: 28px; overflow: visible; }
+  #main-view #release-title.two { white-space: normal; line-height: 1.16; text-wrap: balance; overflow-wrap: anywhere; }
+  #main-view #release-sub { margin-top: clamp(16px, 2.6svh, 28px); overflow: visible; }
 
   /* stream button: the window on the right rolls through the platforms like a slot machine */
   #main-view #release-open {
@@ -364,7 +365,15 @@
     100% { transform: translateY(-250px); }
   }
   #main-view #release-play svg { transform: translateX(calc(var(--D) * 0.058)); }     /* the icon sits in the half you can see */
-  #main-view #release-wave { height: 200px; margin-top: 34px; width: calc(100% - clamp(16px, 3vw, 56px)); touch-action: pan-y; }
+  /* rainbow strands that come out of the disc and melt into the song line */
+  #disc-cord { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+  #disc-cord path { fill: none; stroke-width: 5; stroke-linecap: round; }
+  #disc-cord .flow { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 4 30; opacity: 0; transition: opacity 0.4s; animation: cordFlow 0.75s linear infinite paused; }
+  #release-panel.playing #disc-cord .flow { opacity: 0.95; animation-play-state: running; }
+  @keyframes cordFlow { to { stroke-dashoffset: -34; } }
+  #release-disc { z-index: 1; }
+  #main-view #release-info { position: relative; z-index: 1; }
+  #main-view #release-wave { position: relative; z-index: 1; height: clamp(130px, 20svh, 200px); margin-top: clamp(12px, 2.4svh, 30px); width: calc(100% - clamp(16px, 3vw, 56px)); touch-action: pan-y; }
 
   /* the little tab at the bottom of the screen that points down to it */
   #rel-peek {
@@ -397,12 +406,13 @@
     .banner-wrap { --su: 70px; --sr: 60px; --sd: 360px; }
     #main-view > #release-zone { --D: min(124vw, 78svh); padding: 100px 0 90px; }
     #main-view #release-panel { padding-left: 22px; min-height: 0; }
-    #main-view #release-label { font-size: clamp(24px, 7.6vw, 60px); }
+    #main-view #release-label { font-size: min(calc((100vw - 48px) / 5.75), 120px); margin-bottom: 26px; }
     #release-disc { position: relative !important; top: 0; translate: 0 0; margin-left: calc(var(--D) / -2 - 22px); margin-bottom: 34px; }
     #main-view #release-title { font-size: clamp(24px, 7vw, 48px); }
     #main-view #release-wave { height: 170px; width: calc(100% - 22px); }
+    #disc-cord path { stroke-width: 3; }
   }
-  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, .plat a, .plat a i, #rel-peek span, .disc-spin, .so-strip, #main-view #release-open { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, .plat a, .plat a i, #rel-peek span, .disc-spin, .so-strip, #disc-cord .flow, #main-view #release-open { animation: none; } }
   /* the spinning disc's corners must not make the page wider than the screen */
   #release-disc { overflow: clip; }
   #release-disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #8b8b94; box-sizing: border-box; pointer-events: none; }   /* thin plain outline */
@@ -2868,7 +2878,8 @@
 <!-- ====== NEWEST RELEASE PLAYER ====== -->
 <div id="release-zone">
   <div id="release-panel">
-    <button id="release-label" type="button" aria-label="show or hide the newest release player"><span id="release-label-text">Newest release</span></button>
+    <svg id="disc-cord" aria-hidden="true"></svg>
+    <button id="release-label" type="button" aria-label="show or hide the newest release player"><span id="release-label-text">Newest<br>release</span></button>
     <div id="release-body">
     <div id="release-main">
       <div id="release-disc">
@@ -6045,15 +6056,72 @@
   function getWaveColors() {
     if (!waveColors) {
       const cs = getComputedStyle(document.documentElement);
-      waveColors = { off: cs.getPropertyValue('--wave-off').trim() || '#3a3a3a', fg: cs.getPropertyValue('--fg').trim() || '#ffffff' };
+      waveColors = { off: cs.getPropertyValue('--wave-off').trim() || '#3a3a3a', fg: cs.getPropertyValue('--fg').trim() || '#ffffff', bg: cs.getPropertyValue('--bg').trim() || '#141416' };
     }
     return waveColors;
   }
 
-  const LINE_PAD = 16;                                    // room for the playhead at both ends of the line
+  const LINE_PAD = 20;                                    // room for the playhead at both ends of the line
   const VIZ_BANDS = 40;
   const vizReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   let vizVal = new Array(VIZ_BANDS).fill(0);
+  const CORD = ['#ff3d7f', '#ff8a3d', '#ffd23f', '#3fc8ff', '#a47bff'];
+  function cordColor(f) {                                  // smooth walk through the strand colours, f = 1 is one full round
+    f = ((f % 1) + 1) % 1 * 5;
+    const i = Math.floor(f) % 5, k = f - Math.floor(f), a = CORD[i], b = CORD[(i + 1) % 5];
+    const c = [1, 3, 5].map(function (q) { const x = parseInt(a.substr(q, 2), 16), y = parseInt(b.substr(q, 2), 16); return Math.round(x + (y - x) * k); });
+    return 'rgb(' + c.join(',') + ')';
+  }
+
+  // the whole title always fits: one line if it can stay big, otherwise two lines
+  function fitTitle() {
+    const st = relTitle.style, info = relTitle.parentNode;
+    relTitle.classList.remove('two');
+    st.fontSize = '';
+    const max = parseFloat(getComputedStyle(relTitle).fontSize), phone = window.innerWidth <= 860;
+    const room = document.documentElement.clientWidth - info.getBoundingClientRect().left - (phone ? 20 : 36);
+    st.width = room + 'px';
+    const rg = document.createRange(); rg.selectNodeContents(relTitle);
+    const w = rg.getBoundingClientRect().width;
+    if (!w || room < 60) return;
+    if (w <= room) return;
+    if (w * 0.74 <= room) { st.fontSize = (max * room / w * 0.99).toFixed(1) + 'px'; return; }
+    relTitle.classList.add('two');
+    let size = max * (phone ? 1 : 0.92);
+    for (let i = 0; i < 14; i++) {                          // long titles shrink until two lines (three on phones) are enough
+      st.fontSize = size.toFixed(1) + 'px';
+      if (rg.getBoundingClientRect().height <= size * 1.16 * (phone ? 3.3 : 2.3)) break;
+      size *= 0.93;
+    }
+  }
+
+  // the strands: from the edge of the disc to the start of the song line
+  const cordSvg = document.getElementById('disc-cord');
+  function drawCord() {
+    const pb = relPanel.getBoundingClientRect(), wb = relWave.getBoundingClientRect(), D = relDisc.offsetWidth, R = D / 2;
+    if (!pb.width || !wb.width || !D) return;
+    const tx = wb.left - pb.left + LINE_PAD, ty = wb.top - pb.top + wb.height / 2, cx = -pb.left, n = CORD.length;
+    const phone = window.innerWidth <= 860, cy = phone ? relDisc.offsetTop + R : pb.height / 2;
+    let out = '';
+    CORD.forEach(function (c, i) {
+      const k = i - (n - 1) / 2;
+      let d;
+      if (phone) {                                         // runs down along the edge of the screen
+        const x = cx + 11 + k * 3.6;
+        d = 'M' + x + ' ' + (cy + R * 0.9) + 'V' + (ty - 46 - k * 3) + 'C' + x + ' ' + (ty - 8) + ' ' + (tx - 16) + ' ' + ty + ' ' + tx + ' ' + ty;
+      } else {
+        const mid = Math.asin(Math.max(-0.8, Math.min(0.8, (ty - R * 0.3 - cy) / R))), a = mid + k * 0.085;
+        const x0 = cx + Math.cos(a) * R * 0.95, y0 = cy + Math.sin(a) * R * 0.95, ex = cx + Math.cos(a) * R, len = Math.max(60, tx - ex);
+        d = 'M' + x0 + ' ' + y0 + 'C' + (ex + Math.cos(a) * len * 0.55) + ' ' + (y0 + Math.sin(a) * len * 0.55) + ' ' + (tx - len * 0.6) + ' ' + ty + ' ' + tx + ' ' + ty;
+      }
+      out += '<path d="' + d + '" stroke="' + c + '"/><path class="flow" style="animation-delay:' + (-i * 0.17) + 's" d="' + d + '"/>';
+    });
+    cordSvg.innerHTML = out;
+  }
+  function layoutRelease() { if (!relPanel.offsetWidth) return; fitTitle(); drawCord(); kick(); }
+  if (window.ResizeObserver) new ResizeObserver(function () { requestAnimationFrame(layoutRelease); }).observe(relPanel);
+  window.addEventListener('resize', layoutRelease);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutRelease);
   let headHover = 0, headOver = false;
 
   // SoundCloud's player can't be listened to by the page, so there the visualizer follows
@@ -6153,17 +6221,40 @@
     const px = X0 + (X1 - X0) * frac;
     const fg = getWaveColors().fg;
     headHover += ((headOver ? 1 : 0) - headHover) * 0.3;
+    const t = performance.now();
     relCtx.lineCap = 'round';
-    relCtx.lineWidth = 5;
     relCtx.strokeStyle = getWaveColors().off;
-    relCtx.beginPath(); relCtx.moveTo(X0, mid); relCtx.lineTo(X1, mid); relCtx.stroke();
-    relCtx.strokeStyle = fg;
-    if (frac > 0) { relCtx.beginPath(); relCtx.moveTo(X0, mid); relCtx.lineTo(px, mid); relCtx.stroke(); }
-    const r = 10 + headHover * 3 + liveLevel * 4;
+    relCtx.lineWidth = 6;
+    relCtx.beginPath(); relCtx.moveTo(px, mid); relCtx.lineTo(X1, mid); relCtx.stroke();
+    // one notch every 5 seconds
+    relCtx.lineWidth = 3;
+    relCtx.beginPath();
+    for (let i = 1; i <= 6; i++) { const nx = X0 + (X1 - X0) * i / 6; if (nx > px + 24) { relCtx.moveTo(nx, mid - 9); relCtx.lineTo(nx, mid + 9); } }
+    relCtx.stroke();
+    // the played part: the disc's strands wound into one glowing rainbow line
+    const run = relCtx.createLinearGradient(X0, 0, X1, 0), sh = vizReduce ? 0 : (t / 4200) % 1;
+    for (let i = 0; i <= 12; i++) run.addColorStop(i / 12, cordColor(i / 4 - sh * 3));
+    relCtx.strokeStyle = run;
+    relCtx.globalAlpha = 0.22 + liveLevel * 0.25;
+    relCtx.lineWidth = 17 + liveLevel * 12;
+    relCtx.beginPath(); relCtx.moveTo(X0, mid); relCtx.lineTo(px, mid); relCtx.stroke();
+    relCtx.globalAlpha = 1;
+    relCtx.lineWidth = 9;
+    relCtx.beginPath(); relCtx.moveTo(X0, mid); relCtx.lineTo(px, mid); relCtx.stroke();
+    // the playhead is a tiny disc that spins along
+    const r = Math.min(LINE_PAD - 1, 14 + headHover * 3 + liveLevel * 3), spinA = frac * 40;
     relCtx.fillStyle = fg;
-    relCtx.beginPath(); relCtx.arc(px, mid, r, 0, Math.PI * 2); relCtx.fill();
-    relCtx.fillStyle = '#ff3d7f';
-    relCtx.beginPath(); relCtx.arc(px, mid, r * 0.45, 0, Math.PI * 2); relCtx.fill();
+    relCtx.beginPath(); relCtx.arc(px, mid, r, 0, 6.2832); relCtx.fill();
+    if (relCtx.createConicGradient) {
+      const cg = relCtx.createConicGradient(spinA, px, mid);
+      for (let i = 0; i <= 5; i++) cg.addColorStop(i / 5, CORD[i % 5]);
+      relCtx.fillStyle = cg;
+    } else relCtx.fillStyle = '#ff3d7f';
+    relCtx.beginPath(); relCtx.arc(px, mid, r - 3, 0, 6.2832); relCtx.fill();
+    relCtx.fillStyle = fg;
+    relCtx.beginPath(); relCtx.arc(px, mid, r * 0.36, 0, 6.2832); relCtx.fill();
+    relCtx.fillStyle = getWaveColors().bg;
+    relCtx.beginPath(); relCtx.arc(px, mid, r * 0.17, 0, 6.2832); relCtx.fill();
   }
 
   function loop() {
@@ -6430,7 +6521,8 @@
   }
 
   function showRelease(r) {
-    relTitle.textContent = r.title || 'listen on SoundCloud';
+    // (the invisible joiners keep a bracket and an emoji together with the word after them)
+    relTitle.textContent = (r.title || 'listen on SoundCloud').replace(/([【「『\[(])([^\p{L}\p{N}\s]*)/gu, '$1\u2060$2\u2060');
     relUrl = r.url || SC_PROFILE;
     if (r.art) {
       relArt.src = r.art; relArt.hidden = false;
@@ -6439,6 +6531,7 @@
       if (big !== r.art) { const im = new Image(); im.onload = function () { relArt.src = big; }; im.src = big; }
     }
     relTitle.title = r.title || '';
+    layoutRelease();
   }
 
   // show the last known release instantly, then check SoundCloud for a newer one
