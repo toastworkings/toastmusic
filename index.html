@@ -406,6 +406,125 @@
   /* the spinning disc's corners must not make the page wider than the screen */
   #release-disc { overflow: clip; }
   #release-disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #8b8b94; box-sizing: border-box; pointer-events: none; }   /* thin plain outline */
+  /* ---------- the links at the top ---------- */
+  .top-links { position: absolute; z-index: 5; top: 17px; left: 24px; display: flex; gap: clamp(16px, 1.9vw, 34px); }
+  .top-links a, .top-links button {
+    position: relative; padding: 5px 2px; background: none; border: 0; color: var(--fg); text-decoration: none; cursor: pointer;
+    font: 400 clamp(13px, 1.05vw, 18px)/1 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; white-space: nowrap;
+    transition: transform 0.25s cubic-bezier(0.3, 1.7, 0.5, 1);
+  }
+  .top-links > *::before {                                  /* a marker stroke that swipes in behind the text */
+    content: ''; position: absolute; z-index: -1; left: -7px; right: -7px; bottom: 0; height: 42%;
+    background: var(--m); border-radius: 3px 9px 4px 10px; transform: skewX(-12deg) scaleX(0.28); transform-origin: left; transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .top-links > *:hover, .top-links > *:focus-visible { transform: translateY(-2px) rotate(-2deg); }
+  .top-links > *:hover::before, .top-links > *:focus-visible::before { transform: skewX(-12deg) scaleX(1); }
+  .top-links > :nth-child(1) { --m: #ffd23f; } .top-links > :nth-child(2) { --m: #ff7eb6; } .top-links > :nth-child(3) { --m: #5ad1ff; }
+  [data-theme="light"] .top-links > *::before { opacity: 1; }
+  :root:not([data-theme="light"]) .top-links > *::before { opacity: 0.62; }
+
+  /* ---------- contact: a blank screen with just the email ---------- */
+  #contact-view {
+    position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box;
+    background: var(--bg); color: var(--fg); visibility: hidden; transform: translateY(100%);
+    transition: transform 0.75s cubic-bezier(0.6, 0, 0.12, 1), visibility 0s 0.75s;
+  }
+  #contact-view.open { visibility: visible; transform: none; transition: transform 0.75s cubic-bezier(0.6, 0, 0.12, 1), visibility 0s; }
+  #contact-view p { margin: 0; text-align: center; font: 400 clamp(17px, 3vw, 52px)/1.5 'Archivo Black', sans-serif; }
+  #contact-mail { position: relative; color: inherit; text-decoration: underline; text-decoration-color: #ff3d7f; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  #contact-mail:hover { color: #ff3d7f; }
+  #contact-mail::after {
+    content: 'copied!'; position: absolute; left: 50%; bottom: 112%; padding: 0.35em 0.8em; border-radius: 999px; background: var(--fg); color: var(--bg);
+    font: 400 0.42em/1.2 'Bungee', sans-serif; opacity: 0; transform: translate(-50%, 8px) scale(0.8); transition: opacity 0.2s, transform 0.3s cubic-bezier(0.3, 1.7, 0.5, 1); pointer-events: none;
+  }
+  #contact-mail.copied::after { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+  /* ---------- about me ---------- */
+  #about-peek {
+    position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 10px 20px 14px; background: none; border: 0; color: var(--fg);
+    font: 400 14px 'Silkscreen', monospace; letter-spacing: 1px; cursor: pointer; white-space: nowrap;
+  }
+  #about-peek span { display: inline-block; animation: peekBob 1.4s ease-in-out infinite; }
+  #about { position: relative; z-index: 1; box-sizing: border-box; padding: clamp(70px, 10vh, 130px) 22px 150px; overflow-x: clip; color: var(--fg); text-align: center; }
+  #about .wrap { max-width: 1240px; margin: 0 auto; }
+  .ab-hi { margin: 0; font: 400 clamp(26px, 8vw, 114px)/1.05 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; }
+  .ab-hi .w { display: inline-block; white-space: nowrap; margin: 0 0.11em; }
+  .ab-hi .l { display: inline-block; color: var(--lc); text-shadow: 0.035em 0.035em 0 #141416, 0.06em 0.06em 0 #141416; animation: abWave 1.7s ease-in-out infinite; animation-delay: calc(var(--n) * 0.075s); }
+  :root:not([data-theme="light"]) .ab-hi .l { text-shadow: 0.05em 0.05em 0 rgba(255, 255, 255, 0.25); }
+  .ab-hi .l:hover { animation-play-state: paused; scale: 1.25; rotate: -10deg; transition: scale 0.15s, rotate 0.15s; }
+  @keyframes abWave { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-0.17em) rotate(3deg); } }
+  .ab-p { max-width: 980px; margin: clamp(26px, 4vh, 46px) auto 0; font: 400 clamp(23px, 2.9vw, 44px)/1.32 'Caveat Brush', cursive; text-wrap: balance; }
+  .ab-p b { font: 400 0.86em/1 'Press Start 2P', monospace; vertical-align: -0.14em; }
+  .ab-hl { padding: 0 0.22em; border-radius: 6px 14px 7px 12px; color: #141416; background: linear-gradient(var(--hc), var(--hc)) no-repeat 0 0 / 0% 100%; transition: background-size 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) 0.35s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ab-in .ab-hl { background-size: 100% 100%; }
+  :root:not([data-theme="light"]) .ab-hl { color: var(--fg); transition: background-size 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) 0.35s, color 0.3s 0.6s; }
+  :root:not([data-theme="light"]) .ab-in .ab-hl { color: #141416; }
+  /* skills: stickers you can grab and throw around */
+  .ab-skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 24px; margin: 40px auto 0; max-width: 1080px; }
+  .ab-skills span {
+    display: inline-flex; align-items: center; gap: 0.45em; padding: 0.62em 0.95em; border: 3px solid #141416; border-radius: 18px; background: var(--k); color: #141416;
+    font: 400 clamp(16px, 1.75vw, 27px)/1 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; white-space: nowrap; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    box-shadow: 0 6px 0 #141416, 0 14px 22px rgba(0, 0, 0, 0.22); rotate: var(--r); transition: scale 0.25s cubic-bezier(0.3, 1.7, 0.5, 1), rotate 0.25s;
+  }
+  :root:not([data-theme="light"]) .ab-skills span { box-shadow: 0 6px 0 rgba(255, 255, 255, 0.85); }
+  .ab-skills span i { font: 400 1.35em/1 sans-serif; }
+  .ab-skills span:hover { scale: 1.1; rotate: 0deg; }
+  .ab-skills span.held { cursor: grabbing; scale: 1.18; rotate: calc(var(--r) * -2); z-index: 5; }
+  .ab-skills span { position: relative; }
+  .ab-hint { margin: 38px 0 0; font: 400 13px/1 'Silkscreen', monospace; opacity: 0.55; }
+  /* the road to 2k */
+  .ab-road { position: relative; max-width: 860px; margin: 74px auto 0; height: 46px; border: 4px solid var(--fg); border-radius: 999px; }
+  .ab-road .fill { position: absolute; inset: 5px; width: 0; border-radius: inherit; background: linear-gradient(90deg, #ffd23f, #ff8a3d, #ff3d7f, #a47bff, #5ad1ff, #ffd23f) 0 0 / 200% 100%; animation: abRoad 3s linear infinite; transition: width 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
+  .ab-in .ab-road .fill, .ab-road.ab-in .fill { width: calc(93% - 10px); }
+  @keyframes abRoad { to { background-position: -200% 0; } }
+  .ab-road .run { position: absolute; bottom: 24px; left: 0; font: 400 46px/1 sans-serif; transform: translateX(-50%); transition: left 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; }
+  .ab-road.ab-in .run { left: 93%; }
+  .ab-road .run i { display: inline-block; font-style: normal; animation: abRun 0.42s ease-in-out infinite alternate; }
+  @keyframes abRun { from { transform: rotate(-13deg); } to { transform: translateY(-9px) rotate(13deg); } }
+  .ab-road .end { position: absolute; right: -6px; top: -48px; translate: 60% 0; font: 400 26px/1 'Press Start 2P', monospace; }
+  .ab-sub { margin: 18px 0 0; font: 400 clamp(17px, 1.7vw, 24px)/1.2 'Bungee', sans-serif; }
+  /* the three big things */
+  .ab-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2.4vw, 36px); margin-top: 60px; }
+  .ab-card {
+    position: relative; box-sizing: border-box; min-height: 400px; padding: 30px 24px 28px; border: 0; border-radius: 34px; background: var(--c); color: #fff; text-decoration: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font: inherit; text-align: center;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 0.2s ease-out, scale 0.3s cubic-bezier(0.3, 1.7, 0.5, 1);
+    box-shadow: 0 5px 0 var(--d), 0 10px 0 var(--d), 0 15px 0 var(--d), 0 34px 44px -8px color-mix(in srgb, var(--d) 60%, transparent);
+  }
+  .ab-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(90% 70% at var(--lx, 30%) var(--ly, 0%), rgba(255, 255, 255, 0.45), transparent 65%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25); }
+  .ab-card:hover, .ab-card:focus-visible { scale: 1.04; }
+  .ab-card:active { scale: 0.96; }
+  .ab-card .no { font: 400 clamp(15px, 1.35vw, 20px)/1 'Press Start 2P', monospace; transform: translateZ(24px); }
+  .ab-card .em { font: 400 clamp(84px, 8.4vw, 132px)/1 sans-serif; transform: translateZ(70px); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.3)); }
+  .ab-card .em span { display: inline-block; animation: abFloat 2.6s ease-in-out infinite; }
+  @keyframes abFloat { 50% { transform: translateY(-10px) rotate(6deg); } }
+  .ab-card .ti { font: 400 clamp(21px, 2.15vw, 34px)/1.12 'Bungee', sans-serif; text-transform: uppercase; overflow-wrap: anywhere; transform: translateZ(42px); }
+  .ab-card .go { font: 400 clamp(19px, 1.7vw, 25px)/1.1 'Caveat Brush', cursive; opacity: 0.95; transform: translateZ(24px); }
+  .ab-c1 { --c: linear-gradient(150deg, #ffc93c, #ff7a18 60%, #ff4d4d); --d: #a33300; }
+  .ab-c2 { --c: linear-gradient(150deg, #6ee7ff, #3d8bff 55%, #6a4dff); --d: #2a2a9c; }
+  .ab-c3 { --c: repeating-linear-gradient(45deg, #1b1b22 0 22px, #25252f 22px 44px); --d: #000; }
+  :root:not([data-theme="light"]) .ab-c3 { --d: #4b4b58; }
+  .ab-c3 .ti { font-family: 'Press Start 2P', monospace; font-size: clamp(10px, 1vw, 18px); line-height: 1.5; padding: 0.6em 0; white-space: nowrap; overflow-wrap: normal; color: #ffe14d; }
+  .ab-c3.nope { animation: abNope 0.45s; }
+  @keyframes abNope { 20% { translate: -14px 0; } 40% { translate: 12px 0; } 60% { translate: -8px 0; } 80% { translate: 5px 0; } }
+  .ab-bye { margin: 80px 0 0; font: 400 clamp(24px, 3vw, 44px)/1.2 'Caveat Brush', cursive; }
+  /* things pop in when you reach them */
+  .ab-pop { opacity: 0; translate: 0 70px; transition: opacity 0.6s ease-out, translate 0.9s cubic-bezier(0.2, 1.3, 0.4, 1), transform 0.2s ease-out, scale 0.3s cubic-bezier(0.3, 1.7, 0.5, 1); transition-delay: var(--w, 0s), var(--w, 0s), 0s, 0s; }
+  .ab-pop.ab-in { opacity: 1; translate: 0 0; }
+  @media (max-width: 1240px) {
+    .top-links { position: static; justify-content: center; margin: 0 0 26px; gap: 14px 26px; flex-wrap: wrap; }
+    .top-links a, .top-links button { font-size: 15px; }
+  }
+  @media (max-width: 860px) {
+    .ab-three { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; gap: 40px; }
+    .ab-card { min-height: 320px; } .ab-c3 .ti { font-size: min(17px, 4.1vw); }
+    .ab-road { margin-left: 8px; margin-right: 8px; } .ab-road .end { translate: 0 0; font-size: 20px; top: -40px; right: 0; } .ab-road.ab-in .run { left: 78%; } .ab-road.ab-in .fill { width: calc(80% - 10px); }
+    .top-links { gap: 12px 20px; } .top-links a, .top-links button { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-hi .l, .ab-road .fill, .ab-road .run i, .ab-card .em span, #about-peek span, .ab-c3.nope { animation: none; }
+    .ab-pop { opacity: 1; translate: 0 0; transition: none; } #contact-view, #contact-view.open { transition: none; }
+  }
 </style>
 <style>
   /* ---------- THEME (dark is the default, light is a full second palette) ---------- */
@@ -2675,6 +2794,11 @@
 <div id="main-view">
   <p id="who-is-toast">Toast</p>
   <section id="hero">
+    <nav class="top-links" aria-label="More pages">
+      <a href="vol1.2/">Toast vol1.2</a>
+      <a href="song_requests/">Song requests</a>
+      <button type="button" id="contact-open">Contact me</button>
+    </nav>
     <div class="hero-top">
       <h1 class="glitch" data-text="TOAST"><span class="g-inner">TOAST</span></h1>
       <div><p class="vgm"><span id="vgm-text" aria-label="vgm artist">vgm artist</span><i class="cur" aria-hidden="true"></i></p></div>
@@ -2743,9 +2867,42 @@
     <canvas id="release-wave"></canvas>
     </div>
   </div>
+  <button id="about-peek" type="button"><span>&#9660;</span> about me <span>&#9660;</span></button>
 </div>
+
+<!-- ====== ABOUT ME ====== -->
+<section id="about">
+  <div class="wrap">
+    <h2 class="ab-hi ab-pop" aria-label="Hi everyone!!!"><span class="w" aria-hidden="true"><span class="l" style="--n:0;--lc:#ff3d7f">H</span><span class="l" style="--n:1;--lc:#ff8a3d">i</span></span> <span class="w" aria-hidden="true"><span class="l" style="--n:2;--lc:#ffd23f">e</span><span class="l" style="--n:3;--lc:#3ddc84">v</span><span class="l" style="--n:4;--lc:#5ad1ff">e</span><span class="l" style="--n:5;--lc:#a47bff">r</span><span class="l" style="--n:6;--lc:#ff3d7f">y</span><span class="l" style="--n:7;--lc:#ff8a3d">o</span><span class="l" style="--n:8;--lc:#ffd23f">n</span><span class="l" style="--n:9;--lc:#3ddc84">e</span><span class="l" style="--n:10;--lc:#5ad1ff">!</span><span class="l" style="--n:11;--lc:#a47bff">!</span><span class="l" style="--n:12;--lc:#ff3d7f">!</span></span> <span class="w" aria-hidden="true"><span class="l" style="--n:13;text-shadow:none">👋</span></span></h2>
+    <p class="ab-p ab-pop">im <b>TOAST</b> 🍞 and i've been making music for <span class="ab-hl" style="--hc:#ffd23f">around 3 years now!!</span> 🎶</p>
+    <p class="ab-p ab-pop">my experience ranges from:</p>
+    <div class="ab-skills ab-pop" id="ab-skills">
+      <span style="--k:#ffd23f;--r:-4deg"><i>🎹</i>making music</span>
+      <span style="--k:#ff9ecb;--r:3deg"><i>✏️</i>drawing</span>
+      <span style="--k:#8be8ff;--r:-2deg"><i>🎬</i>animating</span>
+      <span style="--k:#b9f28a;--r:4deg"><i>🧊</i>3d modeling</span>
+      <span style="--k:#ffb366;--r:-3deg"><i>🍞</i>being a toast!!</span>
+    </div>
+    <p class="ab-hint ab-pop">(psst, you can throw these around)</p>
+    <p class="ab-p ab-pop">im 17 right now and <span class="ab-hl" style="--hc:#ff9ecb">not planning on stopping art anytime soon</span> 🎨 there's only more stuff to come and im <span class="ab-hl" style="--hc:#8be8ff">super super excited</span> to tell you all about it!! 🤩</p>
+    <p class="ab-p ab-pop" style="margin-top:90px">for starters im <span class="ab-hl" style="--hc:#b9f28a">so close to hitting 2k followers</span> 🎉</p>
+    <div class="ab-road ab-pop" aria-hidden="true"><div class="fill"></div><div class="run"><i>🍞</i></div><div class="end">2K🏁</div></div>
+    <p class="ab-p ab-pop">and im planning to release <span class="ab-hl" style="--hc:#ffd23f">3 big things</span> on that day, but one must remain a secret for now.. 🤫</p>
+    <div class="ab-three">
+      <a class="ab-card ab-c1 ab-pop" href="vol1.2/"><span class="no">FIRST ONE</span><span class="em"><span>📦</span></span><span class="ti">Toast vol1.2<br>the sample pack</span><span class="go">take a look →</span></a>
+      <button class="ab-card ab-c2 ab-pop" type="button" id="ab-picked" style="--w:0.12s"><span class="no">SECOND ONE</span><span class="em"><span>🎤</span></span><span class="ti">a song that you guys picked for me to do!!!</span><span class="go">see the results →</span></button>
+      <button class="ab-card ab-c3 ab-pop" type="button" id="ab-secret" style="--w:0.24s"><span class="no">THIRD ONE</span><span class="em"><span id="ab-lock">🔒</span></span><span class="ti" id="ab-secret-t">SEEECREEEEEETTTTT</span><span class="go" id="ab-secret-g">don't even try to open it</span></button>
+    </div>
+  </div>
+</section>
 </div>
 <button id="rel-peek" type="button"><span>&#9660;</span> newest release <span>&#9660;</span></button>
+
+<!-- ====== CONTACT ====== -->
+<div id="contact-view" role="dialog" aria-label="Contact" aria-hidden="true">
+  <button id="contact-back" class="back-btn" type="button">&larr; back</button>
+  <p><a id="contact-mail" href="mailto:toast.adress@gmail.com">toast.adress@gmail.com</a> for contact</p>
+</div>
 
 <!-- ====== EVENT RESULTS PAGE ====== -->
 <div id="results-view" hidden>
@@ -7647,6 +7804,109 @@
       });
     } else gate.remove();
     typeVgm();
+  });
+})();
+</script>
+<script>
+/* ---------- contact screen + about me ---------- */
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id) { return document.getElementById(id); }
+
+  /* contact: slides up over everything. The browser's own back button closes it too */
+  var view = $('contact-view'), mail = $('contact-mail'), opener = $('contact-open'), pushed = false;
+  function setContact(on) {
+    view.classList.toggle('open', on);
+    view.setAttribute('aria-hidden', on ? 'false' : 'true');
+    if (on) $('contact-back').focus({ preventScroll: true }); else opener.focus({ preventScroll: true });
+  }
+  function closeContact() { if (!view.classList.contains('open')) return; if (pushed) history.back(); else setContact(false); }
+  opener.addEventListener('click', function () {
+    try { history.pushState({ contact: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+    setContact(true);
+  });
+  window.addEventListener('popstate', function () { pushed = false; if (view.classList.contains('open')) setContact(false); });
+  $('contact-back').addEventListener('click', closeContact);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeContact(); });
+  mail.addEventListener('click', function (e) {              // computers: copy it. Phones: open the mail app
+    if (!matchMedia('(hover: hover)').matches || !navigator.clipboard) return;
+    e.preventDefault();
+    navigator.clipboard.writeText('toast.adress@gmail.com').then(function () {
+      mail.classList.add('copied');
+      clearTimeout(mail._t); mail._t = setTimeout(function () { mail.classList.remove('copied'); }, 1400);
+    }, function () { window.location.href = mail.href; });
+  });
+
+  $('about-peek').addEventListener('click', function () { $('about').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+
+  /* things pop in when you scroll to them */
+  var pops = document.querySelectorAll('.ab-pop');
+  if (window.IntersectionObserver && !reduce) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('ab-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    pops.forEach(function (el) { io.observe(el); });
+  } else pops.forEach(function (el) { el.classList.add('ab-in'); });
+
+  /* stickers: drag and throw, they spring back home */
+  Array.prototype.forEach.call(document.querySelectorAll('#ab-skills span'), function (el) {
+    var x = 0, y = 0, vx = 0, vy = 0, held = false, px = 0, py = 0, raf = 0, rest = 0;
+    function put() { el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + Math.max(-25, Math.min(25, vx * 0.7)).toFixed(1) + 'deg)'; }
+    function run() {
+      raf = 0;
+      if (held) return;
+      rest++;
+      if (rest < 45) { vx *= 0.96; vy *= 0.96; }             // flies for a moment, then heads home
+      else { vx += -x * 0.02; vy += -y * 0.02; vx *= 0.88; vy *= 0.88; }
+      x += vx; y += vy;
+      var b = el.getBoundingClientRect();                     // bounces off the sides of the screen
+      if ((b.left < 0 && vx < 0) || (b.right > document.documentElement.clientWidth && vx > 0)) vx *= -0.8;
+      if (rest > 50 && Math.abs(x) + Math.abs(y) + Math.abs(vx) + Math.abs(vy) < 0.6) { x = y = vx = vy = 0; el.style.transform = ''; return; }
+      put(); raf = requestAnimationFrame(run);
+    }
+    el.addEventListener('pointerdown', function (e) { if (e.button) return; held = true; px = e.clientX; py = e.clientY; vx = vy = 0; el.classList.add('held'); try { el.setPointerCapture(e.pointerId); } catch (er) {} });
+    el.addEventListener('pointermove', function (e) {
+      if (!held) return;
+      vx = vx * 0.5 + (e.clientX - px) * 0.5; vy = vy * 0.5 + (e.clientY - py) * 0.5;
+      x += e.clientX - px; y += e.clientY - py; px = e.clientX; py = e.clientY; put();
+    });
+    function drop() { if (!held) return; held = false; rest = 0; el.classList.remove('held'); if (!raf) raf = requestAnimationFrame(run); }
+    el.addEventListener('pointerup', drop); el.addEventListener('pointercancel', drop);
+  });
+
+  /* the cards tilt with the mouse like the DVD */
+  Array.prototype.forEach.call(document.querySelectorAll('.ab-card'), function (el) {
+    if (reduce) return;
+    el.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5, s = el.style;
+      s.setProperty('--ry', (x * 26).toFixed(1) + 'deg'); s.setProperty('--rx', (-y * 22).toFixed(1) + 'deg');
+      s.setProperty('--lx', (50 + x * 90).toFixed(0) + '%'); s.setProperty('--ly', (50 + y * 90).toFixed(0) + '%');
+    });
+    el.addEventListener('pointerleave', function () { ['--rx', '--ry', '--lx', '--ly'].forEach(function (v) { el.style.removeProperty(v); }); });
+  });
+
+  $('ab-picked').addEventListener('click', function () { $('submissions-tab').click(); });
+
+  /* the secret stays a secret */
+  var sec = $('ab-secret'), st = $('ab-secret-t'), sg = $('ab-secret-g'), lock = $('ab-lock'), REAL = st.textContent, tries = 0, scr = 0;
+  var says = ['nope!! 🤫', 'nice try 😭', 'i said NO!!', 'its a SECRET!!', 'ok stop clicking 🍞', 'still no :3'], GL = '#%&@$*+=?!/<>';
+  function scramble() {
+    clearInterval(scr);
+    if (reduce) return;
+    var k = 0;
+    scr = setInterval(function () {
+      k++;
+      if (k > 16) { clearInterval(scr); st.textContent = REAL; return; }
+      st.textContent = REAL.split('').map(function (c, i) { return i < k - 6 ? c : GL[Math.floor(Math.random() * GL.length)]; }).join('');
+    }, 45);
+  }
+  sec.addEventListener('pointerenter', scramble);
+  sec.addEventListener('click', function () {
+    sg.textContent = says[tries++ % says.length];
+    lock.textContent = ['🔐', '🙅', '👀', '🔒'][tries % 4];
+    sec.classList.remove('nope'); void sec.offsetWidth; sec.classList.add('nope');
+    scramble();
   });
 })();
 </script>
