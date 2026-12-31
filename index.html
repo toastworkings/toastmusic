@@ -58,7 +58,7 @@
     padding: 64px 22px 0;
     color: var(--fg);
   }
-  .hero-top { text-align: center; }
+  .hero-top { text-align: center; position: relative; z-index: 1; }
 
   /* the big pixel title, glitching now and then */
   .glitch {
@@ -184,7 +184,9 @@
   .banner-wrap { position: absolute; left: 0; bottom: 0; z-index: 0; width: var(--bw); }
   #banner-img { display: block; width: 100%; height: auto; }
   /* the banner melts down into the newest release */
-  #smear { display: block; position: absolute; left: -10px; top: calc(100% - 36px); width: calc(100% + 20px); height: 316px; pointer-events: none; filter: blur(2px); }
+  /* --su / --sr / --sd: how far the banner smears up, right and down */
+  .banner-wrap { --su: 130px; --sr: 190px; --sd: 600px; }
+  #smear { display: block; position: absolute; z-index: -1; left: -10px; top: calc(-1 * var(--su)); width: calc(100% + 10px + var(--sr)); height: calc(100% + var(--su) + var(--sd)); pointer-events: none; filter: blur(2px); }
   #hero { overflow-x: clip; }
 
   /* ---------- the newest release: its own big section below ---------- */
@@ -198,7 +200,7 @@
     align-items: center;
     min-height: 100vh;
     box-sizing: border-box;
-    padding: 300px 22px 120px;
+    padding: 470px 22px 120px;
   }
   #main-view > #release-zone::before { display: none; }
   #main-view #release-panel {
@@ -212,7 +214,7 @@
     user-select: auto; -webkit-user-select: auto;
   }
   #main-view #release-panel::before { display: none; }
-  #main-view #release-label { height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(32px, 8.8vw, 114px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
+  #main-view #release-label { scroll-margin-top: 80px; height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(32px, 8.8vw, 114px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
   #main-view #release-label-text { animation: none; }
   #main-view #release-body { opacity: 1 !important; padding: 0; background: none; border: 0; box-shadow: none; }
   #main-view #release-main { gap: clamp(26px, 5vw, 70px); margin: 0; }
@@ -351,8 +353,8 @@
     .hero-bottom { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 26px; }
     .find-col { left: 0; padding: 0; }
     .banner-wrap { position: relative; width: calc(100% + 44px); margin: 0 -22px; }
-    #smear { height: 203px; top: calc(100% - 23px); }
-    #main-view > #release-zone { padding-top: 220px; }
+    .banner-wrap { --su: 70px; --sr: 60px; --sd: 360px; }
+    #main-view > #release-zone { padding-top: 300px; }
     #main-view #release-main { flex-direction: column; text-align: center; }
     #release-disc { width: min(78vw, 360px); }
     #main-view #release-sub { justify-content: center; }
@@ -7303,38 +7305,58 @@
 
   /* the banner melts: its bottom row of pixels is pulled down into drips */
   var bimg = document.getElementById('banner-img'), smear = document.getElementById('smear');
+  var art = null;                                         // the trimmed picture before its edges were softened: { px, w, h }
   function drawSmear() {
     if (!bimg || !smear || !bimg.complete || !bimg.naturalWidth) return;
     document.getElementById('hero').style.setProperty('--ar', (bimg.naturalWidth / bimg.naturalHeight).toFixed(3));   // the banner's shape decides how wide it can get
-    var d = Math.min(2, window.devicePixelRatio || 1), W = smear.clientWidth, H = smear.clientHeight;
-    if (!W || !H) return;
+    if (!art) return;
+    var cs = getComputedStyle(bimg.parentNode);
+    var UP = parseFloat(cs.getPropertyValue('--su')), RIGHT = parseFloat(cs.getPropertyValue('--sr')), DOWN = parseFloat(cs.getPropertyValue('--sd'));
+    var d = Math.min(1.5, window.devicePixelRatio || 1), W = smear.clientWidth, H = smear.clientHeight, PAD = 10;
+    var BW = bimg.clientWidth, BH = bimg.clientHeight, k = BW / art.w, aw = art.w, ah = art.h, px = art.px;
+    if (!W || !H || !BW) return;
     smear.width = Math.round(W * d); smear.height = Math.round(H * d);
     var g = smear.getContext('2d');
     g.setTransform(d, 0, 0, d, 0, 0);
     g.clearRect(0, 0, W, H);
-    var OV = H * 0.114, PAD = 10, BW = W - PAD * 2;         // OV: how far the drips reach up into the picture, PAD: room for the blur
-    var iw = bimg.naturalWidth, ih = bimg.naturalHeight, COLS = Math.max(30, Math.round(BW / 5)), cw = BW / COLS;
+    g.translate(PAD, UP);                                 // 0,0 is now the picture's top left corner
     var seed = 7;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-    var len = [];
-    for (var i = 0; i < COLS; i++) len.push(0.2 + 0.8 * Math.pow(rnd(), 1.5));
-    for (var k = 0; k < 2; k++) for (var j = 1; j < COLS - 1; j++) len[j] = (len[j - 1] + len[j] * 2 + len[j + 1]) / 4;   // neighbouring drips flow together
-    for (var c = 0; c < COLS; c++) {
-      var sx = Math.floor(c / COLS * iw), sw = Math.max(1, Math.ceil(iw / COLS)), end = OV + (H - OV) * len[c];
-      var x0 = PAD + c * cw - 0.5, xw = cw + 1;
-      if (c === 0) { x0 -= PAD; xw += PAD; }                          // runs past the screen edge, so the blur doesn't lighten it
-      g.drawImage(bimg, sx, ih - 2, sw, 2, x0, 0, xw, end);
-      // a rounded drop at the end of each drip
-      g.save(); g.beginPath(); g.arc(PAD + c * cw + cw / 2, end, cw * 0.6, 0, 6.2832); g.clip();
-      g.drawImage(bimg, sx, ih - 2, sw, 2, PAD + c * cw - cw * 0.2, end - cw, cw * 1.4, cw * 2);
-      g.restore();
+    function solid(x, y) { return px[(y * aw + x) * 4 + 3] > 150; }
+    function lengths(n, min, pow) {                       // neighbouring streaks flow together
+      var l = [], i, r;
+      for (i = 0; i < n; i++) l.push(min + (1 - min) * Math.pow(rnd(), pow));
+      for (r = 0; r < 2; r++) for (i = 1; i < n - 1; i++) l[i] = (l[i - 1] + l[i] * 2 + l[i + 1]) / 4;
+      var top = Math.max.apply(null, l);
+      return l.map(function (v) { return v / top; });
     }
-    g.globalCompositeOperation = 'destination-out';      // they grow out of the picture softly, and fade out toward their ends
-    var gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.055, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.11, 'rgba(0,0,0,0)');
-    gr.addColorStop(0.5, 'rgba(0,0,0,0.2)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.globalCompositeOperation = 'source-over';
+    var IN = Math.max(3, Math.round(aw * 0.016));         // the colour is taken a little inside the outline
+    // one side: walk along it, find where the art ends, and pull that colour outward. dir 0 = up, 1 = right, 2 = down
+    function side(dir, MAX, min, pow) {
+      var vert = dir !== 1, span = vert ? BW : BH, n = Math.max(20, Math.round(span / 4)), t = span / n, len = lengths(n, min, pow);
+      for (var i = 0; i < n; i++) {
+        var m = Math.min((vert ? aw : ah) - 1, Math.floor((i + 0.5) * t / k)), e;
+        if (dir === 0) { for (e = 0; e < ah && !solid(m, e); e++); if (e >= ah) continue; e = Math.min(ah - 1, e + IN); if (!solid(m, e)) continue; }
+        else if (dir === 1) { for (e = aw - 1; e >= 0 && !solid(e, m); e--); if (e < 0) continue; e = Math.max(0, e - IN); if (!solid(e, m)) continue; }
+        else { for (e = ah - 1; e >= 0 && !solid(m, e); e--); if (e < 0) continue; e = Math.max(0, e - 2); if (!solid(m, e)) continue; }
+        var q = (vert ? e * aw + m : m * aw + e) * 4, col = px[q] + ',' + px[q + 1] + ',' + px[q + 2];
+        var start = e * k, sign = dir === 0 ? -1 : 1, L = MAX * len[i], back = vert ? BH * 0.1 : BW * 0.015;   // streaks begin behind the picture, which fades into them
+        start -= sign * back; L += back;
+        var from = i * t - 0.5, thick = t + 1;
+        if (vert && i === 0) { from -= PAD; thick += PAD; }                    // runs past the screen edge, so the blur doesn't lighten it
+        var end = start + sign * L, far = start + sign * (MAX + back);
+        var gr = vert ? g.createLinearGradient(0, start, 0, far) : g.createLinearGradient(start, 0, far, 0);
+        gr.addColorStop(0, 'rgba(' + col + ',1)'); gr.addColorStop(back / (MAX + back), 'rgba(' + col + ',1)'); gr.addColorStop(0.55, 'rgba(' + col + ',' + (dir === 2 ? 0.85 : 0.6) + ')'); gr.addColorStop(1, 'rgba(' + col + ',0)');
+        g.fillStyle = gr;
+        if (vert) g.fillRect(from, Math.min(start, end), thick, Math.abs(L)); else g.fillRect(start, from, L, thick);
+        g.beginPath();                                                         // a rounded tip
+        if (vert) g.arc(i * t + t / 2, end, t * 0.6, 0, 6.2832); else g.arc(end, i * t + t / 2, t * 0.6, 0, 6.2832);
+        g.fill();
+      }
+    }
+    side(0, UP - 6, 0.25, 1.4);
+    side(1, RIGHT - 6, 0.25, 1.4);
+    side(2, DOWN - 10, 0.22, 1.7);
   }
   // if the picture has a plain white background, make the part right of the art see-through (so dark mode has no white box)
   function clearWhite(c) {
@@ -7356,7 +7378,7 @@
     }
     x.putImageData(im, 0, 0);
   }
-  // the outline of the art fades out softly (left and bottom stay solid: the screen edge and the drips are there)
+  // the outline of the art fades out softly (only the left stays solid, that's the screen edge). The smear sits behind it
   function softEdges(c) {
     var w = c.width, h = c.height, mw = Math.min(700, w), mh = Math.max(1, Math.round(h * mw / w));
     var m = document.createElement('canvas'); m.width = mw; m.height = mh;
@@ -7378,7 +7400,7 @@
     }
     var top = mh * 0.09;                                  // the straight cut along the top gets a longer fade
     for (i = 0; i < a.length; i++) {
-      var v = Math.max(0, Math.min(1, (a[i] - 0.45) / 0.53)), ty = Math.min(1, Math.floor(i / mw) / top);
+      var v = Math.max(0, Math.min(1, (a[i] - 0.45) / 0.53)), row = Math.floor(i / mw), ty = Math.min(1, row / top, (mh - 1 - row) / top);
       d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0;
       d[i * 4 + 3] = 255 * v * v * (3 - 2 * v) * ty * ty * (3 - 2 * ty);
     }
@@ -7412,6 +7434,7 @@
       var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
       o.getContext('2d').drawImage(bimg, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
       clearWhite(o);
+      art = { px: o.getContext('2d').getImageData(0, 0, o.width, o.height).data, w: o.width, h: o.height };
       softEdges(o);
       o.toBlob(function (b) { if (b) bimg.src = URL.createObjectURL(b); else drawSmear(); });
     } catch (e) { drawSmear(); }
@@ -7426,7 +7449,7 @@
   /* the tab at the bottom: scrolls down to the newest release, slides away once you're there */
   var peek = document.getElementById('rel-peek'), relZone = document.getElementById('release-zone');
   if (peek && relZone) {
-    peek.addEventListener('click', function () { relZone.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+    peek.addEventListener('click', function () { document.getElementById('release-label').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
     var check = function () { peek.classList.toggle('away', window.scrollY > window.innerHeight * 0.3 || document.getElementById('main-view').hidden || !document.getElementById('results-view').hidden); };
     window.addEventListener('scroll', check, { passive: true });
     setInterval(check, 500);
