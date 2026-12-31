@@ -10,11 +10,14 @@
 <script>
   // intro: hide everything until the opening animation is set up (skipped for reduced motion)
   document.documentElement.classList.add('gate');   // everything waits behind the TOAST button
+  // restarting the page always starts at the very top (the browser would jump back to where you were)
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
 </script>
 <style>
   html.intro body > * { visibility: hidden; }
   html.gate body > *:not(#gate):not(script) { visibility: hidden; }
   html.gate, html.gate body { overflow: hidden; }
+  html:not(.gate) { overflow-y: scroll; }           /* the scrollbar never comes and goes, so nothing jumps sideways between pages */
 
   /* ---------- the TOAST button you click first ---------- */
   #gate {
@@ -181,7 +184,8 @@
   .banner-wrap { position: absolute; left: 0; bottom: 0; z-index: 0; width: var(--bw); }
   #banner-img { display: block; width: 100%; height: auto; }
   /* the banner melts down into the newest release */
-  #smear { display: block; position: absolute; left: 0; top: 100%; width: 100%; height: 280px; pointer-events: none; }
+  #smear { display: block; position: absolute; left: -10px; top: calc(100% - 36px); width: calc(100% + 20px); height: 316px; pointer-events: none; filter: blur(2px); }
+  #hero { overflow-x: clip; }
 
   /* ---------- the newest release: its own big section below ---------- */
   #main-view > #release-zone {
@@ -229,24 +233,24 @@
   }
   #release-disc > * { position: absolute; border-radius: 50%; }
   .disc-spin { inset: 0; animation: discSpin 5s linear infinite paused; }
-  #release-panel.playing .disc-spin { animation-play-state: running; }
+  #release-panel.spinning .disc-spin { animation-play-state: running; }
   @keyframes discSpin { to { transform: rotate(360deg); } }
   .disc-spin > * { position: absolute; border-radius: 50%; }
   .disc-base {                                       /* the bare rainbow-silver plastic */
-    inset: 0;
+    inset: 26%;                                      /* only shows around the play button, the cover goes all the way to the edge */
     background:
       conic-gradient(from 20deg, #eef0f6, #8fdcff, #b79cff, #ff9ed6, #ffe58a, #9dffc9, #eef0f6 50%, #8fdcff, #b79cff, #ff9ed6, #ffe58a, #9dffc9, #eef0f6);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
   }
   #main-view #release-art {
-    inset: 3.4%;
-    width: 93.2%; height: 93.2%;
+    inset: 0;
+    width: 100%; height: 100%;
     border-radius: 50%;
     object-fit: cover;
     background: none;
     box-shadow: none;
-    -webkit-mask: radial-gradient(circle, transparent 0 27%, #000 27.3%);
-    mask: radial-gradient(circle, transparent 0 27%, #000 27.3%);
+    -webkit-mask: radial-gradient(circle, transparent 0 25.2%, #000 25.5%);
+    mask: radial-gradient(circle, transparent 0 25.2%, #000 25.5%);
   }
   #main-view #release-art[hidden] { display: none; }
   .disc-hub {                                        /* the clear ring in the middle */
@@ -347,7 +351,7 @@
     .hero-bottom { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 26px; }
     .find-col { left: 0; padding: 0; }
     .banner-wrap { position: relative; width: calc(100% + 44px); margin: 0 -22px; }
-    #smear { height: 180px; }
+    #smear { height: 203px; top: calc(100% - 23px); }
     #main-view > #release-zone { padding-top: 220px; }
     #main-view #release-main { flex-direction: column; text-align: center; }
     #release-disc { width: min(78vw, 360px); }
@@ -357,6 +361,7 @@
   @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, #rel-peek span, .disc-spin, .so-strip, #main-view #release-open { animation: none; } }
   /* the spinning disc's corners must not make the page wider than the screen */
   #release-disc { overflow: clip; }
+  #release-disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #8b8b94; box-sizing: border-box; pointer-events: none; }   /* thin plain outline */
 </style>
 <style>
   /* ---------- THEME (dark is the default, light is a full second palette) ---------- */
@@ -4368,6 +4373,9 @@
     mainView.style.right = '';
     mainView.style.top = '';
     mainView.style.zIndex = '';
+    mainView.style.height = '';
+    mainView.style.overflow = '';
+    ['position', 'zIndex', 'overflow'].forEach(function (k) { resultsView.style[k] = ''; });
     subView.style.position = '';
     subView.style.zIndex = '';
     subView.style.overflow = '';
@@ -4383,8 +4391,8 @@
   // Slides fromEl down off the screen while toEl arrives from above, as one smooth move.
   function rollDown(fromEl, toEl, fromY, toY, onDone) {
     const H = window.innerHeight;
-    const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-    const DUR = 900;
+    const EASE = 'cubic-bezier(0.6, 0, 0.12, 1)';      // starts gently, long soft landing
+    const DUR = 1050;
     rolling = true;
     rollBack = true;
     const myToken = ++rollToken;
@@ -4404,16 +4412,24 @@
     toEl.style.left = '0';
     toEl.style.right = '0';
     toEl.style.zIndex = '1';
+    // only one screen of the arriving page moves, so the parts below it can't show through the page that leaves
+    toEl.style.height = (toY + H) + 'px';
+    toEl.style.overflow = 'hidden';
 
-    fromEl.animate(
+    const outAnim = fromEl.animate(
       [{ transform: 'translateY(0)' }, { transform: 'translateY(' + H + 'px)' }],
-      { duration: DUR, easing: EASE, fill: 'forwards' }
+      { duration: DUR, easing: EASE, fill: 'both' }
     );
     const inAnim = toEl.animate(
       [{ transform: 'translateY(' + (-H) + 'px)' }, { transform: 'translateY(0)' }],
-      { duration: DUR, easing: EASE, fill: 'forwards' }
+      { duration: DUR, easing: EASE, fill: 'both' }
     );
-    playSound('sw');
+    // let the browser finish drawing the arriving page first, then move both at once: no stutter at the start
+    outAnim.pause(); inAnim.pause();
+    let going = false;
+    const go = function () { if (going) return; going = true; if (myToken !== rollToken) return; outAnim.play(); inAnim.play(); playSound('sw'); };
+    requestAnimationFrame(function () { requestAnimationFrame(go); });
+    setTimeout(go, 150);                                   // (in case the tab is in the background)
 
     // the back button fades out right away so it doesn't streak down the screen
     const backBtns = Array.prototype.slice.call(fromEl.querySelectorAll('.back-btn'));
@@ -4433,6 +4449,8 @@
         el.style.right = '';
         el.style.zIndex = '';
         el.style.clipPath = '';
+        el.style.height = '';
+        el.style.overflow = '';
       });
       rolling = false;
       rollBack = false;
@@ -5922,12 +5940,12 @@
   }
 
   function loop() {
-    if (relPlaying && !headDrag) {
+    if ((relPlaying || relStopping) && !headDrag) {
       if (relMode === 'file' && relAudio) tickProgress(relAudio.currentTime * 1000);   // read every frame
       else if (relStamp) relPos = Math.min(relPosRaw + (performance.now() - relStamp), relStart + PREVIEW_MS);
     }
     drawWave();
-    if (relPlaying || liveLevel > 0.02 || specBusy) rafId = requestAnimationFrame(loop);
+    if (relPlaying || relStopping || liveLevel > 0.02 || specBusy) rafId = requestAnimationFrame(loop);
     else rafId = 0;
   }
   function kick() { if (!rafId) rafId = requestAnimationFrame(loop); }
@@ -5938,6 +5956,8 @@
                            : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14-8z"/></svg>';
     relPlay.setAttribute('aria-label', on ? 'pause' : 'play a snippet');
     relPanel.classList.toggle('playing', on);
+    if (on) relPanel.classList.add('spinning');
+    else if (!relStopping) relPanel.classList.remove('spinning');
     if (!on) relTime.textContent = 'preview';
     kick();
   }
@@ -5951,8 +5971,64 @@
     if (relMode === 'file' && relAudio) relAudio.currentTime = ms / 1000;
     else if (relWidget) relWidget.seekTo(ms);
   }
+
+  /* vinyl start / stop, like the website tunes: the disc winds down and the song goes with it.
+     release.mp3: the real sound slows down and drops in pitch. SoundCloud's player can't change speed,
+     so there the song fades while a spin-down / spin-up sound plays over it. */
+  const REL_MIN = 0.07;
+  let relStopping = false, relRate = 1, relRamp = null, relSpinPending = false, relVolAt = 0;
+  const discSpinEl = document.querySelector('.disc-spin');
+  function setRelRate(r, force) {
+    relRate = r;
+    const an = discSpinEl && discSpinEl.getAnimations ? discSpinEl.getAnimations()[0] : null;
+    if (an) an.playbackRate = r;
+    if (relMode === 'file' && relAudio) relAudio.playbackRate = Math.max(REL_MIN, r);
+    else if (relWidget && relWidget.setVolume && (force || performance.now() - relVolAt > 45)) {
+      relVolAt = performance.now();
+      relWidget.setVolume(Math.round(100 * r * r));
+    }
+  }
+  function rampRel(to, ms, curve, done) {
+    clearInterval(relRamp);
+    const from = relRate, t0 = performance.now();
+    relRamp = setInterval(function () {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      setRelRate(from + (to - from) * curve(k), k >= 1);
+      if (k >= 1) { clearInterval(relRamp); relRamp = null; if (done) done(); }
+    }, 16);
+  }
+  const spinUp = function (k) { return 1 - (1 - k) * (1 - k); };
+  function vinylSound(up) {
+    if (relMode === 'file' || sfxMuted || !audioCtx) return;
+    try {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const sr = audioCtx.sampleRate, D = up ? 0.55 : 0.85, n = Math.floor(sr * D), buf = audioCtx.createBuffer(1, n, sr), o = buf.getChannelData(0);
+      let ph = 0, lp = 0, lp2 = 0;
+      for (let i = 0; i < n; i++) {
+        const k = i / n, r = up ? spinUp(k) : 1 - k * k;            // the speed of the record at this moment
+        ph += 6.28318 * (30 + 390 * r) / sr;
+        const c = 0.02 + 0.22 * r;                                   // the needle noise gets duller as it slows
+        lp += c * ((Math.random() * 2 - 1) - lp); lp2 += c * (lp - lp2);
+        const env = Math.min(1, k * 14) * (up ? Math.pow(1 - k, 1.3) : Math.pow(1 - k, 0.7));
+        o[i] = env * (0.5 * Math.sin(ph + 0.6 * Math.sin(ph * 2)) + 1.1 * lp2);
+      }
+      const src = audioCtx.createBufferSource(), g = audioCtx.createGain();
+      src.buffer = buf; g.gain.value = up ? 0.1 : 0.16;
+      src.connect(g); g.connect(audioCtx.destination); src.start();
+    } catch (e) {}
+  }
   function playerPlay() {
     try { window.dispatchEvent(new Event('toast:release-play')); } catch (e) {}   // the background music stops
+    if (relStopping) {                                  // still winding down: spin back up from there
+      relStopping = false;
+      setPlaying(true);
+      vinylSound(true);
+      rampRel(1, 500, spinUp);
+    } else if (!relPlaying) {
+      clearInterval(relRamp);
+      setRelRate(REL_MIN, true);
+      relSpinPending = true;                            // the spin-up starts when the sound really does
+    }
     if (relMode === 'file' && relAudio) {
       if (relAC && relAC.state === 'suspended') relAC.resume();
       relAudio.play().catch(function () {});
@@ -5961,9 +6037,27 @@
       relWidget.play();
     }
   }
-  function playerPause() {
-    if (relMode === 'file' && relAudio) relAudio.pause();
-    else if (relWidget) relWidget.pause();
+  function relStarted() {
+    if (!relSpinPending) return;
+    relSpinPending = false;
+    vinylSound(true);
+    rampRel(1, 650, spinUp);
+  }
+  function playerPause(after) {
+    if (relStopping || !relPlaying) return;
+    relStopping = true;
+    relSpinPending = false;
+    setPlaying(false);                                  // the button and the visualizer react right away
+    vinylSound(false);
+    rampRel(REL_MIN, 800, function (k) { return k * k; }, function () {
+      if (!relStopping) return;
+      relStopping = false;
+      relPanel.classList.remove('spinning');
+      if (relMode === 'file' && relAudio) relAudio.pause();
+      else if (relWidget) relWidget.pause();
+      if (after) after();
+      kick();
+    });
   }
 
   let relPosRaw = 0;
@@ -5973,10 +6067,12 @@
     relPosRaw = ms;
     relStamp = performance.now();
     if (relPos >= relStart + PREVIEW_MS) {          // the snippet is over
-      playerPause();
-      playerSeek(relStart);
-      relPos = relStart;
-      barHue = []; barBoost = [];
+      relPos = relStart + PREVIEW_MS;
+      playerPause(function () {
+        playerSeek(relStart);
+        relPos = relPosRaw = relStart;
+        barHue = []; barBoost = [];
+      });
     }
     if (relPlaying) relTime.textContent = fmtTime(relPos - relStart) + ' / 0:30';
   }
@@ -6059,6 +6155,7 @@
       relMode = 'file';
       relAudio = new Audio(RELEASE_AUDIO);
       relAudio.preload = 'metadata';
+      try { relAudio.preservesPitch = false; relAudio.mozPreservesPitch = false; relAudio.webkitPreservesPitch = false; } catch (e) {}   // slower = lower, like a record
       relAudio.crossOrigin = 'anonymous';
       relAudio.addEventListener('loadedmetadata', function () {
         relDuration = relAudio.duration * 1000;
@@ -6081,6 +6178,7 @@
         }
         if (relAC.state === 'suspended') relAC.resume();
         setPlaying(true);
+        relStarted();
       });
       relAudio.addEventListener('pause', function () { setPlaying(false); });
       relAudio.addEventListener('ended', function () { setPlaying(false); relPos = relStart; });
@@ -6182,8 +6280,9 @@
         });
 
         relWidget.bind(E.PLAY, function () {
-          if (relMode !== 'sc') return;
+          if (relMode !== 'sc' || relStopping) return;
           setPlaying(true);
+          relStarted();
           if (relNeedSeek) {                      // first play: jump to the snippet start
             relNeedSeek = false;
             relWidget.seekTo(relNeedSeekTo !== null ? relNeedSeekTo : relStart);
@@ -7213,23 +7312,27 @@
     var g = smear.getContext('2d');
     g.setTransform(d, 0, 0, d, 0, 0);
     g.clearRect(0, 0, W, H);
-    var iw = bimg.naturalWidth, ih = bimg.naturalHeight, COLS = Math.max(30, Math.round(W / 5)), cw = W / COLS;
+    var OV = H * 0.114, PAD = 10, BW = W - PAD * 2;         // OV: how far the drips reach up into the picture, PAD: room for the blur
+    var iw = bimg.naturalWidth, ih = bimg.naturalHeight, COLS = Math.max(30, Math.round(BW / 5)), cw = BW / COLS;
     var seed = 7;
     function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     var len = [];
     for (var i = 0; i < COLS; i++) len.push(0.2 + 0.8 * Math.pow(rnd(), 1.5));
     for (var k = 0; k < 2; k++) for (var j = 1; j < COLS - 1; j++) len[j] = (len[j - 1] + len[j] * 2 + len[j + 1]) / 4;   // neighbouring drips flow together
     for (var c = 0; c < COLS; c++) {
-      var sx = Math.floor(c / COLS * iw), sw = Math.max(1, Math.ceil(iw / COLS));
-      g.drawImage(bimg, sx, ih - 2, sw, 2, c * cw - 0.5, -1, cw + 1, H * len[c] + 1);
+      var sx = Math.floor(c / COLS * iw), sw = Math.max(1, Math.ceil(iw / COLS)), end = OV + (H - OV) * len[c];
+      var x0 = PAD + c * cw - 0.5, xw = cw + 1;
+      if (c === 0) { x0 -= PAD; xw += PAD; }                          // runs past the screen edge, so the blur doesn't lighten it
+      g.drawImage(bimg, sx, ih - 2, sw, 2, x0, 0, xw, end);
       // a rounded drop at the end of each drip
-      g.save(); g.beginPath(); g.arc(c * cw + cw / 2, H * len[c], cw * 0.6, 0, 6.2832); g.clip();
-      g.drawImage(bimg, sx, ih - 2, sw, 2, c * cw - cw * 0.2, H * len[c] - cw, cw * 1.4, cw * 2);
+      g.save(); g.beginPath(); g.arc(PAD + c * cw + cw / 2, end, cw * 0.6, 0, 6.2832); g.clip();
+      g.drawImage(bimg, sx, ih - 2, sw, 2, PAD + c * cw - cw * 0.2, end - cw, cw * 1.4, cw * 2);
       g.restore();
     }
-    g.globalCompositeOperation = 'destination-out';      // the drips fade out toward their ends
+    g.globalCompositeOperation = 'destination-out';      // they grow out of the picture softly, and fade out toward their ends
     var gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.4, 'rgba(0,0,0,0.2)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.055, 'rgba(0,0,0,0.5)'); gr.addColorStop(0.11, 'rgba(0,0,0,0)');
+    gr.addColorStop(0.5, 'rgba(0,0,0,0.2)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'source-over';
   }
@@ -7253,6 +7356,39 @@
     }
     x.putImageData(im, 0, 0);
   }
+  // the outline of the art fades out softly (left and bottom stay solid: the screen edge and the drips are there)
+  function softEdges(c) {
+    var w = c.width, h = c.height, mw = Math.min(700, w), mh = Math.max(1, Math.round(h * mw / w));
+    var m = document.createElement('canvas'); m.width = mw; m.height = mh;
+    var x = m.getContext('2d'); x.drawImage(c, 0, 0, mw, mh);
+    var im = x.getImageData(0, 0, mw, mh), d = im.data, R = Math.max(2, Math.round(mw * 0.007));
+    var a = new Float32Array(mw * mh), b = new Float32Array(mw * mh), i, k, px, py;
+    for (i = 0; i < a.length; i++) a[i] = d[i * 4 + 3] / 255;
+    for (var pass = 0; pass < 2; pass++) {
+      for (py = 0; py < mh; py++) for (px = 0; px < mw; px++) {
+        var t = 0;
+        for (k = -R; k <= R; k++) { var qx = px + k; if (qx < 0) qx = 0; if (qx < mw) t += a[py * mw + qx]; }
+        b[py * mw + px] = t / (2 * R + 1);
+      }
+      for (py = 0; py < mh; py++) for (px = 0; px < mw; px++) {
+        var u = 0;
+        for (k = -R; k <= R; k++) { var qy = py + k; if (qy >= mh) qy = mh - 1; if (qy >= 0) u += b[qy * mw + px]; }
+        a[py * mw + px] = u / (2 * R + 1);
+      }
+    }
+    var top = mh * 0.09;                                  // the straight cut along the top gets a longer fade
+    for (i = 0; i < a.length; i++) {
+      var v = Math.max(0, Math.min(1, (a[i] - 0.45) / 0.53)), ty = Math.min(1, Math.floor(i / mw) / top);
+      d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 0;
+      d[i * 4 + 3] = 255 * v * v * (3 - 2 * v) * ty * ty * (3 - 2 * ty);
+    }
+    x.putImageData(im, 0, 0);
+    var g = c.getContext('2d');
+    g.globalCompositeOperation = 'destination-in';
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    g.drawImage(m, 0, 0, w, h);
+    g.globalCompositeOperation = 'source-over';
+  }
   function trimBanner() {
     if (bimg.dataset.trimmed) return drawSmear();
     bimg.dataset.trimmed = '1';
@@ -7272,10 +7408,11 @@
       while (x0 < x1 && cols[x0] < h / 2 * 0.02) x0++;
       while (y1 > 0 && rows[y1] < (x1 - x0) * 0.02) y1--;
       while (y0 < y1 && rows[y0] < (x1 - x0) * 0.02) y0++;
-      if (x1 - x0 < 20 || y1 - y0 < 20 || (x0 <= 2 && y0 <= 2 && x1 >= w - 3 && y1 >= h - 3)) return drawSmear();   // nothing to trim
+      if (x1 - x0 < 20 || y1 - y0 < 20) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
       var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
       o.getContext('2d').drawImage(bimg, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
       clearWhite(o);
+      softEdges(o);
       o.toBlob(function (b) { if (b) bimg.src = URL.createObjectURL(b); else drawSmear(); });
     } catch (e) { drawSmear(); }
   }
@@ -7296,8 +7433,14 @@
     check();
   }
 
+  function toTop() { if (root.classList.contains('gate')) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
+  toTop();
+  window.addEventListener('load', toTop);
+  window.addEventListener('pageshow', toTop);
+
   btn.addEventListener('click', function () {
     if (!root.classList.contains('gate')) return;
+    toTop();
     var H = window.innerHeight, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
     // top to bottom on the page: the higher things arrive first
     var parts = Array.prototype.slice.call(document.querySelectorAll('#hero .glitch, #hero .vgm, #hero .facts .sticker, #hero .find, #hero .plat, #hero .banner-wrap'));
