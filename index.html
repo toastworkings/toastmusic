@@ -163,24 +163,52 @@
   @keyframes flagWave { 0%, 100% { transform: skewY(-3deg); } 50% { transform: skewY(3deg) scaleX(0.96); } }
   @keyframes flagShine { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 
-  /* the banner fills the left side of the first screen, find me on + the logos sit on the right */
-  #hero { --ar: 2.1; --bw: min(57vw, max(420px, calc((100svh - 450px) * var(--ar)))); }
-  .hero-bottom { flex: 1; display: flex; align-items: center; margin-top: 30px; }
-  .find-col {
-    position: relative; z-index: 1;
-    width: max-content;
-    margin: 0 auto;
-    left: calc(var(--bw) / 2);                      /* centred in the space the banner leaves free */
-    padding: 0 0 50px;
+  /* find me on: the big title + one colourful tile per platform */
+  .hero-bottom { flex: 1; display: flex; align-items: center; justify-content: center; margin-top: 26px; padding-bottom: 58px; }
+  .find-col { position: relative; z-index: 1; width: 100%; text-align: center; }
+  .find { margin: 0; font: 400 clamp(46px, min(9.4vw, 31svh - 135px), 168px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.02em; white-space: nowrap; }
+  .plat {
+    --t: clamp(96px, min(12.4vw, 37svh - 136px), 216px);          /* tile size */
+    display: grid; grid-template-columns: repeat(6, var(--t)); justify-content: center;
+    gap: clamp(12px, 1.7vw, 32px); margin-top: clamp(22px, 4svh, 46px);
   }
-  .find { margin: 0; font: 400 clamp(34px, 4.7vw, 88px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap; }
-  .plat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
   .plat a {
-    height: clamp(72px, 6.6vw, 124px); display: flex; align-items: center; justify-content: center;
-    color: var(--fg); font-size: clamp(50px, 4.6vw, 88px); text-decoration: none; border-radius: 18px;
-    transition: transform 0.18s ease-out, background 0.18s;
+    position: relative; overflow: hidden;
+    height: var(--t); box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--t) * 0.09);
+    background: var(--c); color: #fff; text-decoration: none;
+    border: 4px solid var(--fg); border-radius: calc(var(--t) * 0.2);
+    box-shadow: 7px 7px 0 var(--fg);
+    transform: rotate(var(--r, -3deg));
+    transition: transform 0.28s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s ease-out;
+    animation: platBob 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s);
+    -webkit-tap-highlight-color: transparent;
   }
-  .plat a:hover { transform: translateY(-5px) rotate(-6deg) scale(1.1); background: rgba(127, 127, 127, 0.12); }
+  @keyframes platBob { 50% { translate: 0 -9px; } }
+  .plat i { font-size: calc(var(--t) * 0.47); line-height: 1; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.28)); }
+  .plat b { font: 400 calc(var(--t) * 0.105)/1 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; white-space: nowrap; }
+  .plat a::before {                                        /* light from the top, like a glossy sticker */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 75% at 25% 0%, rgba(255, 255, 255, 0.42), transparent 62%);
+  }
+  .plat a::after {                                         /* a shine that sweeps over when you hover */
+    content: ''; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 45%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent); transform: skewX(-20deg);
+  }
+  .plat a:hover, .plat a:focus-visible { transform: translate(-3px, -8px) rotate(0deg) scale(1.09); box-shadow: 13px 15px 0 var(--fg); z-index: 2; animation-play-state: paused; }
+  .plat a:hover::after, .plat a:focus-visible::after { left: 125%; transition: left 0.55s ease-out; }
+  .plat a:hover i, .plat a:focus-visible i { animation: platWiggle 0.5s ease-in-out; }
+  .plat a:active { transform: translate(6px, 6px) scale(0.97); box-shadow: 0 0 0 var(--fg); transition-duration: 0.06s; }
+  @keyframes platWiggle { 25% { transform: rotate(-14deg) scale(1.12); } 55% { transform: rotate(11deg) scale(1.12); } 80% { transform: rotate(-5deg); } }
+  .plat .p-dc { --i: 0; --r: -4deg; --c: linear-gradient(145deg, #7d8bff, #5865f2 50%, #3a3fd0); }
+  .plat .p-sc { --i: 1; --r: 2deg; --c: linear-gradient(145deg, #ffb347, #ff6a00 50%, #ff3d00); }
+  .plat .p-sp { --i: 2; --r: -2deg; --c: linear-gradient(145deg, #4cf08a, #1db954 50%, #0b8a3c); }
+  .plat .p-yt { --i: 3; --r: 3deg; --c: linear-gradient(145deg, #ff6b6b, #ff1212 50%, #c00020); }
+  .plat .p-tt { --i: 4; --r: -3deg; --c: linear-gradient(145deg, #3b3b46, #101014 60%); }
+  .plat .p-tt i { filter: drop-shadow(-3px -2px 0 #25f4ee) drop-shadow(3px 2px 0 #fe2c55); }
+  .plat .p-am { --i: 5; --r: 4deg; --c: linear-gradient(145deg, #ff8ac6, #fa2d55 45%, #a13bf0); }
+  /* the banner is parked for now. To bring it back, put this line right after the find-col div:
+     <div class="banner-wrap"><img id="banner-img" src="Banner.png" alt="Toast banner"><canvas id="smear" aria-hidden="true"></canvas></div> */
   .banner-wrap { position: absolute; left: 0; bottom: 0; z-index: 0; width: var(--bw); }
   #banner-img { display: block; width: 100%; height: auto; }
   /* the banner melts down into the newest release */
@@ -200,7 +228,7 @@
     align-items: center;
     min-height: 100vh;
     box-sizing: border-box;
-    padding: 470px 22px 120px;
+    padding: 130px 22px 120px;
   }
   #main-view > #release-zone::before { display: none; }
   #main-view #release-panel {
@@ -350,17 +378,19 @@
 
   @media (max-width: 860px) {
     #hero { padding-top: 70px; }
-    .hero-bottom { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 26px; }
-    .find-col { left: 0; padding: 0; }
+    .hero-bottom { margin-top: 34px; padding-bottom: 64px; }
+    .find { font-size: clamp(40px, 13vw, 100px); }
+    .plat { --t: min(27vw, 200px); grid-template-columns: repeat(3, var(--t)); gap: 18px 4vw; }
+    .plat a { border-width: 3px; box-shadow: 5px 5px 0 var(--fg); }
     .banner-wrap { position: relative; width: calc(100% + 44px); margin: 0 -22px; }
     .banner-wrap { --su: 70px; --sr: 60px; --sd: 360px; }
-    #main-view > #release-zone { padding-top: 300px; }
+    #main-view > #release-zone { padding-top: 100px; }
     #main-view #release-main { flex-direction: column; text-align: center; }
     #release-disc { width: min(78vw, 360px); }
     #main-view #release-sub { justify-content: center; }
     #main-view #release-wave { height: 170px; }
   }
-  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, #rel-peek span, .disc-spin, .so-strip, #main-view #release-open { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, .plat a, .plat a i, #rel-peek span, .disc-spin, .so-strip, #main-view #release-open { animation: none; } }
   /* the spinning disc's corners must not make the page wider than the screen */
   #release-disc { overflow: clip; }
   #release-disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #8b8b94; box-sizing: border-box; pointer-events: none; }   /* thin plain outline */
@@ -2646,15 +2676,14 @@
       <div class="find-col">
         <h2 class="find">Find me on:</h2>
         <nav class="plat" aria-label="Find me on">
-          <a href="https://discord.com/invite/nGv53p79jp" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord"></i></a>
-          <a href="https://soundcloud.com/toast_03" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud"><i class="fa-brands fa-soundcloud"></i></a>
-          <a href="https://open.spotify.com/artist/1LVkmxubewjyPnMDTd29on" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><i class="fa-brands fa-spotify"></i></a>
-          <a href="https://www.youtube.com/@ToastSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          <a href="https://www.tiktok.com/@toastsians" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-          <a href="https://music.apple.com/us/artist/toastw/1863226687" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music"><i class="fa-brands fa-apple"></i></a>
+          <a class="p-dc" href="https://discord.com/invite/nGv53p79jp" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord"></i><b>Discord</b></a>
+          <a class="p-sc" href="https://soundcloud.com/toast_03" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud"><i class="fa-brands fa-soundcloud"></i><b>SoundCloud</b></a>
+          <a class="p-sp" href="https://open.spotify.com/artist/1LVkmxubewjyPnMDTd29on" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><i class="fa-brands fa-spotify"></i><b>Spotify</b></a>
+          <a class="p-yt" href="https://www.youtube.com/@ToastSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i><b>YouTube</b></a>
+          <a class="p-tt" href="https://www.tiktok.com/@toastsians" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="fa-brands fa-tiktok"></i><b>TikTok</b></a>
+          <a class="p-am" href="https://music.apple.com/us/artist/toastw/1863226687" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music"><i class="fa-brands fa-apple"></i><b>Apple Music</b></a>
         </nav>
       </div>
-      <div class="banner-wrap"><img id="banner-img" src="Banner.png" alt="Toast banner"><canvas id="smear" aria-hidden="true"></canvas></div>
     </div>
   </section>
 
@@ -7466,13 +7495,13 @@
     toTop();
     var H = window.innerHeight, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
     // top to bottom on the page: the higher things arrive first
-    var parts = Array.prototype.slice.call(document.querySelectorAll('#hero .glitch, #hero .vgm, #hero .facts .sticker, #hero .find, #hero .plat, #hero .banner-wrap'));
+    var parts = Array.prototype.slice.call(document.querySelectorAll('#hero .glitch, #hero .vgm, #hero .facts .sticker, #hero .find, #hero .plat a, #hero .banner-wrap'));
     var extras = ['tab-zone', 'mp', 'settings', 'rel-peek'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
     root.classList.remove('gate');
     if (!reduce && gate.animate) {
       gate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { gate.remove(); };
       parts.forEach(function (el, i) {
-        el.animate([{ transform: 'translateY(' + (H + 40) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        el.animate([{ transform: 'translateY(' + (H + 40) + 'px)', opacity: 0 }, { opacity: 1 }],
           { duration: 900 + i * 110, delay: i * 70, easing: EASE, fill: 'backwards' });
       });
       extras.forEach(function (el, i) {
