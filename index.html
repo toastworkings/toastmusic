@@ -4427,6 +4427,16 @@
     if (mainView.getAnimations) mainView.getAnimations().forEach(function (a) { a.cancel(); });
   }
 
+  // hides every page except the ones given, and wipes whatever a half-finished slide left on them
+  function dropOtherViews(keep) {
+    [mainView, resultsView, subView, commentsView].forEach(function (v) {
+      if (keep.indexOf(v) >= 0) return;
+      v.hidden = true;
+      if (v.getAnimations) v.getAnimations().forEach(function (a) { a.cancel(); });
+      ['position', 'top', 'left', 'right', 'zIndex', 'height', 'overflow', 'clipPath'].forEach(function (k) { v.style[k] = ''; });
+    });
+  }
+
   function canRollBack() {
     return !reduceMotion && !!(mainView.animate && subView.animate);
   }
@@ -4439,6 +4449,7 @@
     rolling = true;
     rollBack = true;
     const myToken = ++rollToken;
+    dropOtherViews([fromEl, toEl]);
 
     // freeze both pages exactly where they are on screen
     fromEl.style.position = 'fixed';
@@ -4495,6 +4506,7 @@
         el.style.height = '';
         el.style.overflow = '';
       });
+      dropOtherViews([toEl]);
       rolling = false;
       rollBack = false;
       onDone();
@@ -4647,9 +4659,7 @@
       return;
     }
 
-    subView.hidden = true;
-    resultsView.hidden = true;
-    commentsView.hidden = true;
+    dropOtherViews([mainView]);
     mainView.hidden = false;
     tabZone.hidden = false;
     window.scrollTo(0, 0);
@@ -5170,7 +5180,7 @@
     listScroll = window.scrollY;
     activeSub = s;
     activeComments = [];
-    subView.hidden = true;
+    dropOtherViews([commentsView]);
     commentsView.hidden = false;
     window.scrollTo(0, 0);
 
@@ -6368,53 +6378,135 @@
 
   function gifSrc(name) { return name + (document.documentElement.getAttribute('data-theme') === 'light' ? 'l' : 'd') + '.gif'; }
 
+  // The black / white background is cut away while the gif plays: every frame is drawn small on a canvas and
+  // everything background-coloured that touches the border turns see-through, with soft edges around what's left.
+  const GIF_PX = 260;
+  const gifData = {};
+  function loadGif(src) {
+    if (!gifData[src]) gifData[src] = fetch(src).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); });
+    return gifData[src];
+  }
+  function cutBackground(im, w, h) {
+    const d = im.data, n = w * h, b0 = d[0], b1 = d[1], b2 = d[2];
+    const mark = new Int32Array(n), st = new Int32Array(n + 4);      // mark: 1 = background, 2.. = separate pieces
+    let sp = 0;
+    const dist = function (i) { i *= 4; return Math.max(Math.abs(d[i] - b0), Math.abs(d[i + 1] - b1), Math.abs(d[i + 2] - b2)); };
+    const flood = function (id, ok) {
+      while (sp) {
+        const i = st[--sp], x = i % w;
+        const t = [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w < n ? i + w : -1];
+        for (let k = 0; k < 4; k++) { const j = t[k]; if (j >= 0 && !mark[j] && ok(j)) { mark[j] = id; st[sp++] = j; } }
+      }
+    };
+    const isBg = function (i) { return dist(i) < 34; };
+    for (let i = 0; i < n; i++) {
+      const x = i % w;
+      if ((x === 0 || x === w - 1 || i < w || i >= n - w) && !mark[i] && isBg(i)) { mark[i] = 1; st[sp++] = i; flood(1, isBg); }
+    }
+    // little loose bits (watermarks, dust) go too: only pieces of a real size stay
+    const size = [0, 0];
+    let biggest = 0;
+    for (let i = 0; i < n; i++) if (!mark[i]) { const id = size.length; mark[i] = id; st[sp++] = i; flood(id, function () { return true; }); size.push(0); }
+    for (let i = 0; i < n; i++) if (mark[i] > 1) biggest = Math.max(biggest, ++size[mark[i]]);
+    for (let i = 0; i < n; i++) {
+      const q = i * 4, x = i % w;
+      if (mark[i] === 1 || size[mark[i]] < biggest * 0.04) { d[q + 3] = 0; continue; }
+      if ((x && mark[i - 1] === 1) || (x < w - 1 && mark[i + 1] === 1) || (i >= w && mark[i - w] === 1) || (i < n - w && mark[i + w] === 1)) {
+        const a = Math.max(0.1, Math.min(1, dist(i) / 150));                            // the edge: take the background colour out of it
+        d[q] = (d[q] - b0 * (1 - a)) / a; d[q + 1] = (d[q + 1] - b1 * (1 - a)) / a; d[q + 2] = (d[q + 2] - b2 * (1 - a)) / a;
+        d[q + 3] = a * 255;
+      }
+    }
+  }
+  // gives back a canvas that plays the gif without its background, or null where the browser can't do it
+  async function playCutGif(src) {
+    if (!window.ImageDecoder) return null;
+    const open = async function (from) {
+      const d = new ImageDecoder({ data: (await loadGif(from)).slice(0), type: 'image/gif' });
+      await d.tracks.ready;
+      await d.completed;
+      return d;
+    };
+    let dec = await open(src), total = dec.tracks.selectedTrack.frameCount, want = src, nextDec = null;
+    const el = document.createElement('canvas');
+    let g = null, f = 0;
+    const draw = async function () {
+      const image = (await dec.decode({ frameIndex: f })).image;
+      if (!g) {
+        el.width = Math.min(GIF_PX, image.displayWidth);
+        el.height = Math.max(1, Math.round(el.width * image.displayHeight / image.displayWidth));
+        g = el.getContext('2d', { willReadFrequently: true });
+      }
+      g.clearRect(0, 0, el.width, el.height);
+      g.drawImage(image, 0, 0, el.width, el.height);
+      const ms = (image.duration || 100000) / 1000;
+      image.close();
+      const im = g.getImageData(0, 0, el.width, el.height);
+      cutBackground(im, el.width, el.height);
+      g.putImageData(im, 0, 0);
+      f = (f + 1) % total;
+      return ms;
+    };
+    el._swap = async function (to) {                       // dark / light switched: carry on with the other version
+      want = to;
+      const d = await open(to);
+      if (want === to && !el._stop) { if (nextDec) nextDec.close(); nextDec = d; } else d.close();
+    };
+    let due = performance.now() + await draw();
+    (function step() {
+      setTimeout(async function () {
+        if (el._stop) { dec.close(); if (nextDec) nextDec.close(); return; }
+        if (nextDec) { dec.close(); dec = nextDec; nextDec = null; total = dec.tracks.selectedTrack.frameCount; f = 0; g = null; }
+        try { due = Math.max(performance.now(), due + await draw()); } catch (e) { return; }
+        step();
+      }, Math.max(4, due - performance.now()));
+    })();
+    return el;
+  }
+
   function nextGif(delay) {
     clearTimeout(gifTimer);
     gifTimer = setTimeout(showSideGif, delay);
   }
 
-  function showSideGif() {
-    if (document.hidden || gifEl) { nextGif(4000); return; }
+  async function showSideGif() {
+    if (document.hidden || gifEl || window.innerWidth <= 760) { nextGif(4000); return; }
     const name = GIF_NAMES[Math.floor(Math.random() * GIF_NAMES.length)];
-    if (gifOk[gifSrc(name)] === false) { nextGif(8000); return; }
+    const src = gifSrc(name);
+    if (gifOk[src] === false) { nextGif(8000); return; }
     const left = Math.random() < 0.5;
-    const el = document.createElement('img');
+    let el = null;
+    try { el = await playCutGif(src); } catch (e) {}
+    if (!el) {                                             // older browsers: plain gif, the background blends into the page instead
+      el = new Image();
+      el.style.mixBlendMode = /l\.gif$/.test(src) ? 'multiply' : 'screen';
+      try { await new Promise(function (ok, no) { el.onload = ok; el.onerror = no; el.src = src; }); }
+      catch (e) { gifOk[src] = false; nextGif(8000); return; }
+    }
+    if (src !== gifSrc(name)) { el._stop = true; nextGif(1500); return; }     // the theme was switched meanwhile
     el.className = 'side-gif ' + (left ? 'left' : 'right');
-    el.alt = '';
     el.setAttribute('aria-hidden', 'true');
     // keep clear of the gear and the "!" on the right
-    const top = left ? 14 + Math.random() * 62 : 56 + Math.random() * 24;
-    el.style.top = top + '%';
-    const src = gifSrc(name);
-    el.onerror = function () {
-      gifOk[src] = false;
-      el.remove();
-      if (gifEl === el) { gifEl = null; gifName = ''; }
-      nextGif(8000);
-    };
-    el.onload = function () {
-      gifOk[src] = true;
-      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('show'); }); });
-      const stay = 3500 + Math.random() * 2500;
-      setTimeout(function () {
-        el.classList.remove('show');                    // fades away
-        setTimeout(function () {
-          el.remove();
-          if (gifEl === el) { gifEl = null; gifName = ''; }
-          nextGif(6000 + Math.random() * 9000);
-        }, 1000);
-      }, stay);
-    };
+    el.style.top = (left ? 14 + Math.random() * 62 : 56 + Math.random() * 24) + '%';
     gifEl = el;
     gifName = name;
-    el.src = src;
     document.body.appendChild(el);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('show'); }); });
+    setTimeout(function () {
+      el.classList.remove('show');                         // fades away
+      setTimeout(function () {
+        el._stop = true;
+        el.remove();
+        if (gifEl === el) { gifEl = null; gifName = ''; }
+        nextGif(6000 + Math.random() * 9000);
+      }, 1000);
+    }, 3500 + Math.random() * 2500);
   }
 
   if (!gifReduce) {
     // warm both versions up quietly so they are ready when needed
     window.addEventListener('load', function () {
-      GIF_NAMES.forEach(function (n) { ['d', 'l'].forEach(function (m) { const im = new Image(); im.src = n + m + '.gif'; }); });
+      GIF_NAMES.forEach(function (n) { ['d', 'l'].forEach(function (m) { loadGif(n + m + '.gif').catch(function () { gifOk[n + m + '.gif'] = false; }); }); });
       nextGif(4000 + Math.random() * 4000);
     });
   }
@@ -6444,23 +6536,9 @@
       });
       waveColors = null;                               // the waveform re-reads its colours
       if (gifEl && gifName) {                          // a gif that is on screen swaps to the other version
-        if (useVT) gifEl.src = gifSrc(gifName);
-        else {                                         // (older browsers) crossfade it by hand
-          const cur = gifEl;
-          const ghost = cur.cloneNode(false);
-          ghost.removeAttribute('src');
-          ghost.onload = ghost.onerror = null;
-          ghost.className = cur.className;
-          ghost.style.cssText = cur.style.cssText + ';pointer-events:none;';
-          ghost.src = cur.src;
-          document.body.appendChild(ghost);
-          cur.src = gifSrc(gifName);
-          if (ghost.animate) {
-            const fade = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease', fill: 'forwards' });
-            fade.onfinish = function () { ghost.remove(); };
-          }
-          setTimeout(function () { ghost.remove(); }, 800);
-        }
+        const src = gifSrc(gifName);
+        if (gifEl._swap) gifEl._swap(src).catch(function () {});
+        else { gifEl.src = src; gifEl.style.mixBlendMode = mode === 'light' ? 'multiply' : 'screen'; }
       }
       currentList.forEach(function (s) { if (s._els) paintHeart(s); });
       drawWave();
