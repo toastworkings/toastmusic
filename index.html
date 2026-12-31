@@ -6864,8 +6864,7 @@
     holder.appendChild(pic);
     document.body.appendChild(holder);
     gifEl = holder;
-    if (holder.animate) holder.animate([{ scale: '0.3' }, { scale: '1.18', offset: 0.55 }, { scale: '1' }], { duration: 330, easing: 'ease-out' });
-    setTimeout(function () { toAsh(holder, pic, x, y, W, H, 0, 18); }, 1300);
+    toAsh(holder, pic, x, y, W, H, 0, 18);                 // starts crumbling the moment it shows up
   }
 
   // held: the boxing cat hangs on your mouse, let go to throw it
@@ -6886,6 +6885,7 @@
     holder.appendChild(pic);
     document.body.appendChild(holder);
     gifEl = holder;
+    let ash = null;
     let x = m.x - W / 2, y = m.y - H / 2, vx = 0, vy = 0, rot = 0, held = false, freeAt = 0, last = performance.now(), over = false;
     // the last few mouse positions tell how hard it is thrown
     let trail = [];
@@ -6927,11 +6927,80 @@
         if (y < 0) { y = 0; vy = Math.abs(vy) * 0.78; }
         if (y > B) { y = B; vy = -Math.abs(vy) * 0.7; vx *= 0.9; if (Math.abs(vy) < 90) vy = 0; }
         rot = y >= B && vy === 0 ? rot * 0.85 : rot + vx * dt * 0.35;
-        if (now - freeAt > 2600) { over = true; toAsh(holder, pic, x, y, W, H, rot, 0); return; }
+        if (!ash && now - freeAt > 450) {                  // it starts falling apart while it's still flying
+          ash = flyingAsh(pic, W, H, vx, vy, rot);
+          if (!ash) { over = true; catDone(holder, pic); return; }
+          holder.style.visibility = 'hidden'; holder.style.pointerEvents = 'none';
+        }
+        if (ash) {
+          if (ash.draw(dt, x, y, vx, vy, rot)) requestAnimationFrame(step);
+          else { over = true; ash.canvas.remove(); catDone(holder, pic); }
+          return;
+        }
       }
       holder.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) rotate(' + rot.toFixed(1) + 'deg)';
       requestAnimationFrame(step);
     })(performance.now());
+  }
+
+  // same ash, but for a cat in the air: it keeps flying, spinning and boxing while bits tear off behind it
+  function flyingAsh(pic, W, H, vx, vy, rot) {
+    const S = 3, w = Math.ceil(W), h = Math.ceil(H);
+    const c = document.createElement('canvas'), t = c.getContext('2d');
+    c.className = 'cat-ash';
+    c.style.left = c.style.top = '0';
+    c.width = window.innerWidth; c.height = window.innerHeight;
+    const src = document.createElement('canvas'), mask = document.createElement('canvas');
+    src.width = mask.width = w; src.height = mask.height = h;
+    const g = src.getContext('2d', { willReadFrequently: true }), k = mask.getContext('2d');
+    k.fillStyle = '#000'; k.fillRect(0, 0, w, h);
+    // the side that trails behind goes first
+    const r0 = rot * Math.PI / 180, sp = Math.hypot(vx, vy) || 1, ux = (vx * Math.cos(r0) + vy * Math.sin(r0)) / sp, uy = (-vx * Math.sin(r0) + vy * Math.cos(r0)) / sp;
+    let cells = [], bits = [], T = 0;
+    for (let by = 0; by < h; by += S) for (let bx = 0; bx < w; bx += S) {
+      const front = ((bx / w - 0.5) * ux + (by / h - 0.5) * uy) + 0.5;       // 0 = back, 1 = front
+      cells.push({ x: bx, y: by, at: Math.max(0, Math.min(1, front)) * 0.6 + Math.random() * 0.35 });
+    }
+    cells.sort(function (a, b) { return a.at - b.at; });
+    try { g.drawImage(pic, 0, 0, w, h); g.getImageData(0, 0, 1, 1); } catch (e) { return null; }
+    document.body.appendChild(c);
+    let next = 0;
+    return { canvas: c, draw: function (dt, x, y, vx, vy, rot) {
+      T += dt;
+      const a = rot * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a), X = x + W / 2, Y = y + H / 2;
+      t.setTransform(1, 0, 0, 1, 0, 0);
+      t.globalAlpha = 1;
+      t.clearRect(0, 0, c.width, c.height);
+      if (next < cells.length) {
+        g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, w, h);
+        g.drawImage(pic, 0, 0, w, h);                      // the current frame of the gif
+        const px = g.getImageData(0, 0, w, h).data;
+        while (next < cells.length && cells[next].at <= T) {
+          const b = cells[next++], q = (Math.min(h - 1, b.y + 1) * w + Math.min(w - 1, b.x + 1)) * 4;
+          k.clearRect(b.x, b.y, S, S);
+          if (px[q + 3] < 60) continue;
+          const lx = b.x - W / 2, ly = b.y - H / 2, keep = 0.25 + Math.random() * 0.3;       // bits keep some of the throw, then the air slows them down
+          bits.push({ x: X + lx * cos - ly * sin, y: Y + lx * sin + ly * cos, vx: vx * keep + (Math.random() - 0.5) * 90, vy: vy * keep + (Math.random() - 0.5) * 90 - 30, r: px[q], g: px[q + 1], b: px[q + 2], age: 0, life: 0.6 + Math.random() * 0.7, ph: Math.random() * 6.3 });
+        }
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(mask, 0, 0);
+        t.setTransform(cos, sin, -sin, cos, X, Y);
+        t.drawImage(src, -W / 2, -H / 2);
+        t.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      const drag = Math.pow(0.12, dt);
+      bits = bits.filter(function (b) { b.age += dt; return b.age < b.life; });
+      bits.forEach(function (b) {
+        b.vx *= drag; b.vy = b.vy * drag - 45 * dt;
+        b.x += (b.vx + Math.sin(b.age * 6 + b.ph) * 22) * dt; b.y += (b.vy + Math.cos(b.age * 5 + b.ph) * 16) * dt;
+        const f = b.age / b.life, m = Math.min(1, f * 1.6), v = (b.r + b.g + b.b) / 3 * 0.55 + 38, z = S * (1 - f * 0.55);
+        t.globalAlpha = 1 - f * f;
+        t.fillStyle = 'rgb(' + (b.r + (v - b.r) * m | 0) + ',' + (b.g + (v - b.g) * m | 0) + ',' + (b.b + (v - b.b) * m | 0) + ')';
+        t.fillRect(b.x, b.y, z, z);
+      });
+      return next < cells.length || bits.length > 0;
+    } };
   }
 
   // the picture crumbles from one side to the other, and the bits drift away as ash
