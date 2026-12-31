@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toast</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Press+Start+2P&family=Dela+Gothic+One&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Press+Start+2P&family=Dela+Gothic+One&family=Zen+Dots&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
 <script>
   // intro: hide everything until the opening animation is set up (skipped for reduced motion)
   document.documentElement.classList.add('gate');   // everything waits behind the TOAST button
@@ -172,41 +172,46 @@
     display: grid; grid-template-columns: repeat(6, var(--t)); justify-content: center;
     gap: clamp(12px, 1.7vw, 32px); margin-top: clamp(22px, 4svh, 46px);
   }
-  .plat a {
-    position: relative; overflow: hidden;
+  .plat a {                                                /* a chunky 3D tile: --rx / --ry turn it toward the mouse, --ex / --ey show its side */
+    position: relative;
     height: var(--t); box-sizing: border-box;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--t) * 0.09);
     background: var(--c); color: #fff; text-decoration: none;
-    border: 4px solid var(--fg); border-radius: calc(var(--t) * 0.2);
-    box-shadow: 7px 7px 0 var(--fg);
-    transform: rotate(var(--r, -3deg));
-    transition: transform 0.28s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s ease-out;
+    border-radius: calc(var(--t) * 0.22);
+    --u: calc(var(--t) * 0.0145);
+    box-shadow:
+      calc(var(--ex, 0) * var(--u)) calc(var(--ey, 0.5) * var(--u)) 0 var(--d), calc(var(--ex, 0) * var(--u) * 2) calc(var(--ey, 0.5) * var(--u) * 2) 0 var(--d),
+      calc(var(--ex, 0) * var(--u) * 3) calc(var(--ey, 0.5) * var(--u) * 3) 0 var(--d), calc(var(--ex, 0) * var(--u) * 4) calc(var(--ey, 0.5) * var(--u) * 4) 0 var(--d),
+      calc(var(--ex, 0) * var(--u) * 5) calc(var(--ey, 0.5) * var(--u) * 5) 0 var(--d), calc(var(--ex, 0) * var(--u) * 6) calc(var(--ey, 0.5) * var(--u) * 6) 0 var(--d),
+      calc(var(--ex, 0) * var(--u) * 9) calc(var(--t) * 0.17) calc(var(--t) * 0.2) calc(var(--t) * -0.03) color-mix(in srgb, var(--d) 55%, transparent);
+    transform: perspective(calc(var(--t) * 3.6)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform-style: preserve-3d;
+    transition: scale 0.28s cubic-bezier(0.3, 1.7, 0.5, 1);
     animation: platBob 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.55s);
     -webkit-tap-highlight-color: transparent;
   }
   @keyframes platBob { 50% { translate: 0 -9px; } }
-  .plat i { font-size: calc(var(--t) * 0.47); line-height: 1; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.28)); }
-  .plat b { font: 400 calc(var(--t) * 0.105)/1 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; white-space: nowrap; }
-  .plat a::before {                                        /* light from the top, like a glossy sticker */
-    content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(120% 75% at 25% 0%, rgba(255, 255, 255, 0.42), transparent 62%);
+  .plat i { font-size: calc(var(--t) * 0.5); line-height: 1; transform: translateZ(calc(var(--t) * 0.12)); filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.28)); }
+  .plat b { font: 400 calc(var(--t) * 0.108)/1 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; white-space: nowrap; transform: translateZ(calc(var(--t) * 0.07)); }
+  .plat a::before {                                        /* the light on it slides along with the mouse */
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(110% 85% at var(--lx, 30%) var(--ly, 0%), rgba(255, 255, 255, 0.5), transparent 62%);
+    box-shadow: inset 0 0 0 calc(var(--t) * 0.012) rgba(255, 255, 255, 0.22);
   }
   .plat a::after {                                         /* a shine that sweeps over when you hover */
-    content: ''; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 45%; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent); transform: skewX(-20deg);
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%) no-repeat 130% 0 / 300% 100%;
   }
-  .plat a:hover, .plat a:focus-visible { transform: translate(-3px, -8px) rotate(0deg) scale(1.09); box-shadow: 13px 15px 0 var(--fg); z-index: 2; animation-play-state: paused; }
-  .plat a:hover::after, .plat a:focus-visible::after { left: 125%; transition: left 0.55s ease-out; }
-  .plat a:hover i, .plat a:focus-visible i { animation: platWiggle 0.5s ease-in-out; }
-  .plat a:active { transform: translate(6px, 6px) scale(0.97); box-shadow: 0 0 0 var(--fg); transition-duration: 0.06s; }
-  @keyframes platWiggle { 25% { transform: rotate(-14deg) scale(1.12); } 55% { transform: rotate(11deg) scale(1.12); } 80% { transform: rotate(-5deg); } }
-  .plat .p-dc { --i: 0; --r: -4deg; --c: linear-gradient(145deg, #7d8bff, #5865f2 50%, #3a3fd0); }
-  .plat .p-sc { --i: 1; --r: 2deg; --c: linear-gradient(145deg, #ffb347, #ff6a00 50%, #ff3d00); }
-  .plat .p-sp { --i: 2; --r: -2deg; --c: linear-gradient(145deg, #4cf08a, #1db954 50%, #0b8a3c); }
-  .plat .p-yt { --i: 3; --r: 3deg; --c: linear-gradient(145deg, #ff6b6b, #ff1212 50%, #c00020); }
-  .plat .p-tt { --i: 4; --r: -3deg; --c: linear-gradient(145deg, #3b3b46, #101014 60%); }
+  .plat a:hover, .plat a:focus-visible { scale: 1.12; z-index: 2; animation-play-state: paused; }
+  .plat a:hover::after, .plat a:focus-visible::after { background-position: -30% 0; transition: background-position 0.65s ease-out; }
+  .plat a:active { scale: 0.93; transition-duration: 0.06s; }
+  .plat .p-dc { --i: 0; --d: #2b2f9e; --c: linear-gradient(145deg, #7d8bff, #5865f2 50%, #3a3fd0); }
+  .plat .p-sc { --i: 1; --d: #b32d00; --c: linear-gradient(145deg, #ffb347, #ff6a00 50%, #ff3d00); }
+  .plat .p-sp { --i: 2; --d: #07602a; --c: linear-gradient(145deg, #4cf08a, #1db954 50%, #0b8a3c); }
+  .plat .p-yt { --i: 3; --d: #8a0016; --c: linear-gradient(145deg, #ff6b6b, #ff1212 50%, #c00020); }
+  .plat .p-tt { --i: 4; --d: #000; --c: linear-gradient(145deg, #4a4a58, #1c1c23 60%); }
   .plat .p-tt i { filter: drop-shadow(-3px -2px 0 #25f4ee) drop-shadow(3px 2px 0 #fe2c55); }
-  .plat .p-am { --i: 5; --r: 4deg; --c: linear-gradient(145deg, #ff8ac6, #fa2d55 45%, #a13bf0); }
+  .plat .p-am { --i: 5; --d: #7a1a9e; --c: linear-gradient(145deg, #ff8ac6, #fa2d55 45%, #a13bf0); }
   /* the banner is parked for now. To bring it back, put this line right after the find-col div:
      <div class="banner-wrap"><img id="banner-img" src="Banner.png" alt="Toast banner"><canvas id="smear" aria-hidden="true"></canvas></div> */
   .banner-wrap { position: absolute; left: 0; bottom: 0; z-index: 0; width: var(--bw); }
@@ -226,36 +231,42 @@
     pointer-events: auto !important;
     display: flex !important;
     align-items: center;
-    min-height: 100vh;
+    min-height: 100vh; min-height: 100svh;
     box-sizing: border-box;
-    padding: 130px 22px 120px;
+    padding: 40px 0;
+    overflow-x: clip;                               /* the title runs into the right edge of the page and ends there */
+    --D: min(104svh, 66vw);                         /* how big the disc is (you see its right half) */
   }
   #main-view > #release-zone::before { display: none; }
   #main-view #release-panel {
     position: relative;
     left: auto; bottom: auto;
-    width: min(1180px, 100%);
-    margin: 0 auto;
-    padding: 0;
+    width: 100%; max-width: none;
+    min-height: calc(var(--D) - 40px);
+    display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+    margin: 0;
+    padding: 0 0 0 calc(var(--D) / 2 + clamp(24px, 3.4vw, 66px));
+    box-sizing: border-box;
     transform: none !important;
     transition: none;
     user-select: auto; -webkit-user-select: auto;
   }
   #main-view #release-panel::before { display: none; }
-  #main-view #release-label { scroll-margin-top: 80px; height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(32px, 8.8vw, 114px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
+  #main-view #release-label { scroll-margin-top: 80px; height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; text-align: left; justify-content: flex-start; font: 400 clamp(28px, 5.2vw, 104px)/1 'Zen Dots', 'Archivo Black', sans-serif; letter-spacing: -0.02em; text-transform: uppercase; white-space: nowrap; }
   #main-view #release-label-text { animation: none; }
   #main-view #release-body { opacity: 1 !important; padding: 0; background: none; border: 0; box-shadow: none; }
-  #main-view #release-main { gap: clamp(26px, 5vw, 70px); margin: 0; }
+  #main-view #release-main { display: block; margin: 0; }
 
   /* the cover is a DVD: printed disc, shiny rim, see-through middle with the play button in it */
   #release-disc {
-    position: relative;
-    flex: none;
-    width: clamp(230px, 34vw, 430px);
+    position: absolute !important;
+    left: 0; top: 50%;
+    translate: -50% -50%;                           /* its middle sits exactly on the edge of the page */
+    width: var(--D);
     aspect-ratio: 1;
     border-radius: 50%;
     cursor: pointer;
-    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transform: perspective(2200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
     transition: transform 0.25s ease-out;
     filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.32));
     -webkit-tap-highlight-color: transparent;
@@ -315,7 +326,7 @@
   #release-disc:active #release-play { scale: 0.86; }
   #main-view #release-play:focus-visible { outline: 4px solid #4da3ff; outline-offset: 3px; }
 
-  #main-view #release-title { font: 400 clamp(24px, 3.7vw, 54px)/1.18 'Dela Gothic One', 'Archivo Black', sans-serif; white-space: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: balance; }
+  #main-view #release-title { font: 400 clamp(26px, 3.5vw, 66px)/1.25 'Dela Gothic One', 'Archivo Black', sans-serif; text-align: left; text-transform: uppercase; white-space: nowrap; overflow: visible; text-overflow: clip; max-width: none; }
   #main-view #release-time { display: none; }      /* no preview label */
   #main-view #release-sub { margin-top: 28px; overflow: visible; }
 
@@ -352,7 +363,8 @@
     80%, 94% { transform: translateY(-200px); animation-timing-function: ease-in-out; }
     100% { transform: translateY(-250px); }
   }
-  #main-view #release-wave { height: 220px; margin-top: 26px; touch-action: pan-y; }
+  #main-view #release-play svg { transform: translateX(calc(var(--D) * 0.058)); }     /* the icon sits in the half you can see */
+  #main-view #release-wave { height: 200px; margin-top: 34px; width: calc(100% - clamp(16px, 3vw, 56px)); touch-action: pan-y; }
 
   /* the little tab at the bottom of the screen that points down to it */
   #rel-peek {
@@ -381,14 +393,14 @@
     .hero-bottom { margin-top: 34px; padding-bottom: 64px; }
     .find { font-size: clamp(40px, 13vw, 100px); }
     .plat { --t: min(27vw, 200px); grid-template-columns: repeat(3, var(--t)); gap: 18px 4vw; }
-    .plat a { border-width: 3px; box-shadow: 5px 5px 0 var(--fg); }
     .banner-wrap { position: relative; width: calc(100% + 44px); margin: 0 -22px; }
     .banner-wrap { --su: 70px; --sr: 60px; --sd: 360px; }
-    #main-view > #release-zone { padding-top: 100px; }
-    #main-view #release-main { flex-direction: column; text-align: center; }
-    #release-disc { width: min(78vw, 360px); }
-    #main-view #release-sub { justify-content: center; }
-    #main-view #release-wave { height: 170px; }
+    #main-view > #release-zone { --D: min(124vw, 78svh); padding: 100px 0 90px; }
+    #main-view #release-panel { padding-left: 22px; min-height: 0; }
+    #main-view #release-label { font-size: clamp(24px, 7.6vw, 60px); }
+    #release-disc { position: relative !important; top: 0; translate: 0 0; margin-left: calc(var(--D) / -2 - 22px); margin-bottom: 34px; }
+    #main-view #release-title { font-size: clamp(24px, 7vw, 48px); }
+    #main-view #release-wave { height: 170px; width: calc(100% - 22px); }
   }
   @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, .plat a, .plat a i, #rel-peek span, .disc-spin, .so-strip, #main-view #release-open { animation: none; } }
   /* the spinning disc's corners must not make the page wider than the screen */
@@ -6142,8 +6154,8 @@
     if (vizReduce) return;
     const b = relDisc.getBoundingClientRect();
     const x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
-    relDisc.style.setProperty('--ry', (x * 22).toFixed(1) + 'deg');
-    relDisc.style.setProperty('--rx', (-y * 22).toFixed(1) + 'deg');
+    relDisc.style.setProperty('--ry', (x * 24).toFixed(1) + 'deg');
+    relDisc.style.setProperty('--rx', (-y * 16).toFixed(1) + 'deg');
     relDisc.style.setProperty('--sheen', ((x + y) * 70).toFixed(1) + 'deg');
   });
   relDisc.addEventListener('pointerleave', function () { ['--rx', '--ry', '--sheen'].forEach(function (v) { relDisc.style.removeProperty(v); }); });
@@ -6236,7 +6248,13 @@
   function showRelease(r) {
     relTitle.textContent = r.title || 'listen on SoundCloud';
     relUrl = r.url || SC_PROFILE;
-    if (r.art) { relArt.src = r.art; relArt.hidden = false; }
+    if (r.art) {
+      relArt.src = r.art; relArt.hidden = false;
+      // the disc is huge now: swap in SoundCloud's bigger version of the cover if there is one
+      const big = r.art.replace('-t500x500', '-t1080x1080');
+      if (big !== r.art) { const im = new Image(); im.onload = function () { relArt.src = big; }; im.src = big; }
+    }
+    relTitle.title = r.title || '';
   }
 
   // show the last known release instantly, then check SoundCloud for a newer one
@@ -7478,12 +7496,54 @@
   /* the tab at the bottom: scrolls down to the newest release, slides away once you're there */
   var peek = document.getElementById('rel-peek'), relZone = document.getElementById('release-zone');
   if (peek && relZone) {
-    peek.addEventListener('click', function () { document.getElementById('release-label').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+    peek.addEventListener('click', function () { relZone.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
     var check = function () { peek.classList.toggle('away', window.scrollY > window.innerHeight * 0.3 || document.getElementById('main-view').hidden || !document.getElementById('results-view').hidden); };
     window.addEventListener('scroll', check, { passive: true });
     setInterval(check, 500);
     check();
   }
+
+  /* the platform tiles look at your mouse: the further away a tile is, the more it has to turn */
+  (function () {
+    var nav = document.querySelector('.plat'), hero = document.getElementById('hero');
+    if (!nav || reduce) return;
+    var tiles = Array.prototype.map.call(nav.querySelectorAll('a'), function (el) { return { el: el, rx: 0, ry: 0 }; });
+    var mx = null, my = null, seen = true, touch = !matchMedia('(hover: hover)').matches, raf = 0, t0 = performance.now(), lastTouch = -9e9;
+    function lim(v, m) { return Math.max(-m, Math.min(m, v)); }
+    function frame() {
+      raf = 0;
+      if (!seen || document.hidden) return;
+      var W = window.innerWidth, H = window.innerHeight, x = mx, y = my, moving = false, now = performance.now();
+      var box = nav.getBoundingClientRect();
+      if (touch && now - lastTouch > 1800) {               // no mouse on phones: they slowly look around by themselves
+        var t = (now - t0) / 1000;
+        x = W * (0.5 + 0.55 * Math.sin(t * 0.9)); y = box.top + box.height * (0.5 + 0.8 * Math.sin(t * 0.63 + 1));
+        moving = true;
+      }
+      tiles.forEach(function (o) {
+        var ty = 0, tx = 0;
+        if (x !== null) {
+          var cx = box.left + o.el.offsetLeft - nav.offsetLeft + o.el.offsetWidth / 2, cy = box.top + o.el.offsetTop - nav.offsetTop + o.el.offsetHeight / 2;
+          ty = lim((x - cx) / W * 60, 48); tx = lim((cy - y) / H * 52, 36);
+        }
+        o.ry += (ty - o.ry) * 0.13; o.rx += (tx - o.rx) * 0.13;
+        if (Math.abs(ty - o.ry) + Math.abs(tx - o.rx) > 0.05) moving = true;
+        var st = o.el.style;
+        st.setProperty('--ry', o.ry.toFixed(2) + 'deg'); st.setProperty('--rx', o.rx.toFixed(2) + 'deg');
+        st.setProperty('--ex', (-Math.sin(o.ry * 0.01745) * 1.7).toFixed(3));                 // the side you'd see when it's turned this way
+        st.setProperty('--ey', (0.5 + Math.sin(o.rx * 0.01745) * 1.5).toFixed(3));
+        st.setProperty('--lx', (50 + o.ry * 1.5).toFixed(1) + '%'); st.setProperty('--ly', (10 - o.rx * 2).toFixed(1) + '%');
+      });
+      if (moving) raf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+    window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; if (e.pointerType !== 'mouse') lastTouch = performance.now(); else touch = false; wake(); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { mx = my = null; wake(); });   // mouse gone: they face you again
+    window.addEventListener('scroll', wake, { passive: true });
+    document.addEventListener('visibilitychange', wake);
+    if (window.IntersectionObserver) new IntersectionObserver(function (en) { seen = en[en.length - 1].isIntersecting; wake(); }).observe(nav);
+    wake();
+  })();
 
   function toTop() { if (root.classList.contains('gate')) window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); }
   toTop();
