@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toast</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Pixelify+Sans:wght@700&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Press+Start+2P&family=Dela+Gothic+One&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
 <script>
   // intro: hide everything until the opening animation is set up (skipped for reduced motion)
   document.documentElement.classList.add('gate');   // everything waits behind the TOAST button
@@ -33,8 +33,8 @@
     color: var(--fg);
     border: 3px solid var(--fg);
     border-radius: 0;
-    font: 900 34px/1 'Doto', 'Silkscreen', monospace;
-    letter-spacing: 6px;
+    font: 400 30px/1 'Press Start 2P', 'Silkscreen', monospace;
+    letter-spacing: 2px;
     cursor: pointer;
     box-shadow: 6px 6px 0 var(--fg);
     transition: transform 0.1s steps(2), box-shadow 0.1s steps(2), background 0.1s steps(2), color 0.1s steps(2);
@@ -62,8 +62,8 @@
     position: relative;
     display: inline-block;
     margin: 0;
-    font: 700 clamp(92px, 17vw, 220px)/0.9 'Pixelify Sans', 'Silkscreen', monospace;
-    letter-spacing: 0.02em;
+    font: 400 clamp(56px, 11vw, 172px)/1 'Press Start 2P', 'Silkscreen', monospace;
+    letter-spacing: -0.02em;
     color: var(--fg);
     text-shadow: 0.045em 0.045em 0 rgba(127, 127, 127, 0.28);
   }
@@ -138,7 +138,7 @@
     cursor: default;
   }
   .sticker:hover { transform: rotate(0deg) scale(1.08); }
-  .sticker .num { font: 700 clamp(40px, 5vw, 56px)/0.9 'Pixelify Sans', monospace; }
+  .sticker .num { font: 400 clamp(26px, 3vw, 36px)/1 'Press Start 2P', monospace; }
   .sticker .lbl { font: 400 clamp(13px, 1.4vw, 16px)/1.15 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; }
   .sticker .lbl small { display: block; font: 400 clamp(17px, 1.8vw, 21px)/1 'Caveat Brush', cursive; text-transform: none; opacity: 0.8; }
   .sticker.age { --st: #ff7eb6; --r: 3deg; }
@@ -160,32 +160,26 @@
   @keyframes flagWave { 0%, 100% { transform: skewY(-3deg); } 50% { transform: skewY(3deg) scaleX(0.96); } }
   @keyframes flagShine { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
 
-  /* find me on + the logos at the bottom left, the banner stuck to the bottom right */
-  .hero-bottom {
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 30px;
-    margin-top: 30px;
+  /* the banner fills the left side of the first screen, find me on + the logos sit on the right */
+  #hero { --ar: 2.1; --bw: min(57vw, max(420px, calc((100svh - 450px) * var(--ar)))); }
+  .hero-bottom { flex: 1; display: flex; align-items: center; margin-top: 30px; }
+  .find-col {
+    position: relative; z-index: 1;
+    width: max-content;
+    margin: 0 auto;
+    left: calc(var(--bw) / 2);                      /* centred in the space the banner leaves free */
+    padding: 0 0 50px;
   }
-  .find-col { position: relative; z-index: 1; flex: 1 1 auto; text-align: left; padding: 0 0 56px 4vw; }
-  .find { margin: 0; font: 400 clamp(40px, 5.4vw, 80px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
-  .plat { display: grid; grid-template-columns: repeat(3, 104px); gap: 16px 22px; margin-top: 30px; }
+  .find { margin: 0; font: 400 clamp(34px, 4.7vw, 88px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap; }
+  .plat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
   .plat a {
-    width: 104px; height: 104px; display: flex; align-items: center; justify-content: center;
-    color: var(--fg); font-size: 72px; text-decoration: none; border-radius: 18px;
+    height: clamp(72px, 6.6vw, 124px); display: flex; align-items: center; justify-content: center;
+    color: var(--fg); font-size: clamp(50px, 4.6vw, 88px); text-decoration: none; border-radius: 18px;
     transition: transform 0.18s ease-out, background 0.18s;
   }
   .plat a:hover { transform: translateY(-5px) rotate(-6deg) scale(1.1); background: rgba(127, 127, 127, 0.12); }
-  .banner-wrap {
-    position: absolute;                             /* pinned to the bottom-right corner of the first screen */
-    right: 0;
-    bottom: 0;
-    z-index: 0;
-    width: auto;                            /* right up against the edge of the screen */
-  }
-  #banner-img { display: block; width: auto; height: clamp(280px, calc(100svh - 480px), 72vh); max-width: 64vw; object-fit: contain; object-position: right bottom; }
+  .banner-wrap { position: absolute; left: 0; bottom: 0; z-index: 0; width: var(--bw); }
+  #banner-img { display: block; width: 100%; height: auto; }
   /* the banner melts down into the newest release */
   #smear { display: block; position: absolute; left: 0; top: 100%; width: 100%; height: 280px; pointer-events: none; }
 
@@ -214,22 +208,117 @@
     user-select: auto; -webkit-user-select: auto;
   }
   #main-view #release-panel::before { display: none; }
-  #main-view #release-label { height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(46px, 8.5vw, 120px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; }
+  #main-view #release-label { height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(32px, 8.8vw, 114px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
   #main-view #release-label-text { animation: none; }
   #main-view #release-body { opacity: 1 !important; padding: 0; background: none; border: 0; box-shadow: none; }
-  #main-view #release-main { gap: 36px; margin: 0; }
-  #main-view #release-art { width: clamp(140px, 30vw, 360px); height: clamp(140px, 30vw, 360px); border-radius: 22px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25); }
-  #main-view #release-play { width: 104px; height: 104px; font-size: 40px; }
-  #main-view #release-title { font: 700 clamp(28px, 4.8vw, 62px)/1.05 'Poppins', sans-serif; white-space: normal; }
-  #main-view #release-sub { margin-top: 12px; font-size: 16px; align-items: center; flex-wrap: wrap; }
-  #main-view #release-time { display: none; }      /* no preview label */
-  #main-view #release-sub { margin-top: 22px; }
-  #main-view #release-open {
-    padding: 14px 24px; border-radius: 14px; background: var(--fg); color: var(--bg); text-decoration: none;
-    font: 700 18px 'Poppins', sans-serif; letter-spacing: 0; transition: transform 0.15s;
+  #main-view #release-main { gap: clamp(26px, 5vw, 70px); margin: 0; }
+
+  /* the cover is a DVD: printed disc, shiny rim, see-through middle with the play button in it */
+  #release-disc {
+    position: relative;
+    flex: none;
+    width: clamp(230px, 34vw, 430px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    cursor: pointer;
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.25s ease-out;
+    filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.32));
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  #main-view #release-open:hover { transform: scale(1.04); color: var(--bg); }
-  #main-view #release-wave { height: 190px; margin-top: 40px; }
+  #release-disc > * { position: absolute; border-radius: 50%; }
+  .disc-spin { inset: 0; animation: discSpin 5s linear infinite paused; }
+  #release-panel.playing .disc-spin { animation-play-state: running; }
+  @keyframes discSpin { to { transform: rotate(360deg); } }
+  .disc-spin > * { position: absolute; border-radius: 50%; }
+  .disc-base {                                       /* the bare rainbow-silver plastic */
+    inset: 0;
+    background:
+      conic-gradient(from 20deg, #eef0f6, #8fdcff, #b79cff, #ff9ed6, #ffe58a, #9dffc9, #eef0f6 50%, #8fdcff, #b79cff, #ff9ed6, #ffe58a, #9dffc9, #eef0f6);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  }
+  #main-view #release-art {
+    inset: 3.4%;
+    width: 93.2%; height: 93.2%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: none;
+    box-shadow: none;
+    -webkit-mask: radial-gradient(circle, transparent 0 27%, #000 27.3%);
+    mask: radial-gradient(circle, transparent 0 27%, #000 27.3%);
+  }
+  #main-view #release-art[hidden] { display: none; }
+  .disc-hub {                                        /* the clear ring in the middle */
+    inset: 32%;
+    background: radial-gradient(circle closest-side, transparent 0 80%, rgba(255, 255, 255, 0.6) 81% 84%, rgba(0, 0, 0, 0.18) 85% 87%, transparent 88%);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35);
+  }
+  .disc-sheen {                                      /* light on the disc: stays put while the disc turns, follows the mouse */
+    inset: 0;
+    pointer-events: none;
+    background: conic-gradient(from calc(var(--sheen, 0deg) + 20deg),
+      transparent 0deg, rgba(255, 255, 255, 0.72) 16deg, rgba(120, 220, 255, 0.55) 26deg, rgba(255, 120, 220, 0.45) 38deg, transparent 54deg,
+      transparent 180deg, rgba(255, 255, 255, 0.65) 196deg, rgba(255, 230, 120, 0.5) 206deg, rgba(150, 140, 255, 0.45) 218deg, transparent 234deg);
+    mix-blend-mode: screen;
+    -webkit-mask: radial-gradient(circle, transparent 0 10.6%, #000 11%);
+    mask: radial-gradient(circle, transparent 0 10.6%, #000 11%);
+  }
+  #main-view #release-play {
+    left: 50%; top: 50%;
+    width: 25%; height: 25%;
+    margin: -12.5% 0 0 -12.5%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+    color: var(--fg);
+    border: 3px solid #141416;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    transition: background 0.2s, color 0.2s, scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+  }
+  #main-view #release-play svg { width: 42%; height: 42%; fill: currentColor; display: block; }
+  #main-view #release-play:hover { transform: none; }
+  #release-disc:hover #release-play { scale: 1.12; background: #ff3d7f; color: #fff; }
+  #release-disc:active #release-play { scale: 0.86; }
+  #main-view #release-play:focus-visible { outline: 4px solid #4da3ff; outline-offset: 3px; }
+
+  #main-view #release-title { font: 400 clamp(24px, 3.7vw, 54px)/1.18 'Dela Gothic One', 'Archivo Black', sans-serif; white-space: normal; overflow: visible; overflow-wrap: anywhere; text-wrap: balance; }
+  #main-view #release-time { display: none; }      /* no preview label */
+  #main-view #release-sub { margin-top: 28px; overflow: visible; }
+
+  /* stream button: the window on the right rolls through the platforms like a slot machine */
+  #main-view #release-open {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 16px;
+    padding: 9px 9px 9px 24px;
+    border: 3px solid #141416;
+    border-radius: 999px;
+    background: linear-gradient(100deg, #ffd23f, #ff7eb6, #a98bff, #5cd6ff, #ffd23f) 0 0 / 300% 100%;
+    color: #141416;
+    font: 400 clamp(15px, 1.5vw, 20px)/1.1 'Bungee', 'Archivo Black', sans-serif;
+    letter-spacing: 0;
+    text-align: left;
+    text-decoration: none;
+    box-shadow: 5px 5px 0 var(--fg);
+    animation: soFlow 9s linear infinite;
+    transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.18s ease-out;
+  }
+  @keyframes soFlow { to { background-position: -300% 0; } }
+  #main-view #release-open:hover { color: #141416; transform: translate(-2px, -3px) rotate(-1.5deg); box-shadow: 8px 9px 0 var(--fg); animation-duration: 2.5s; }
+  #main-view #release-open:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--fg); transition-duration: 0.05s; }
+  .so-reel { flex: none; width: 50px; height: 50px; border-radius: 50%; background: #141416; color: #fff; overflow: hidden; }
+  .so-strip { display: block; animation: soReel 9s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+  .so-strip i { display: flex; align-items: center; justify-content: center; height: 50px; font-size: 27px; }
+  @keyframes soReel {
+    0%, 14% { transform: translateY(0); animation-timing-function: cubic-bezier(0.6, -0.3, 0.3, 1.3); }
+    20%, 34% { transform: translateY(-50px); animation-timing-function: cubic-bezier(0.6, -0.3, 0.3, 1.3); }
+    40%, 54% { transform: translateY(-100px); animation-timing-function: cubic-bezier(0.6, -0.3, 0.3, 1.3); }
+    60%, 74% { transform: translateY(-150px); animation-timing-function: cubic-bezier(0.6, -0.3, 0.3, 1.3); }
+    80%, 94% { transform: translateY(-200px); animation-timing-function: ease-in-out; }
+    100% { transform: translateY(-250px); }
+  }
+  #main-view #release-wave { height: 220px; margin-top: 26px; touch-action: pan-y; }
 
   /* the little tab at the bottom of the screen that points down to it */
   #rel-peek {
@@ -255,18 +344,19 @@
 
   @media (max-width: 860px) {
     #hero { padding-top: 70px; }
-    .hero-bottom { flex-direction: column; align-items: stretch; }
-    .find-col { text-align: center; padding: 0; }
-    .plat { justify-content: center; grid-template-columns: repeat(3, 76px); gap: 10px 20px; }
-    .plat a { width: 76px; height: 76px; font-size: 52px; }
-    .banner-wrap { position: relative; right: auto; bottom: auto; width: calc(100% + 44px); margin: 10px -22px 0; }
-    #banner-img { width: 100%; height: auto; max-width: none; }
-    #banner-img { border-radius: 0; }
+    .hero-bottom { flex-direction: column; align-items: stretch; justify-content: space-between; gap: 26px; }
+    .find-col { left: 0; padding: 0; }
+    .banner-wrap { position: relative; width: calc(100% + 44px); margin: 0 -22px; }
     #smear { height: 180px; }
     #main-view > #release-zone { padding-top: 220px; }
-    #main-view #release-main { flex-wrap: wrap; }
+    #main-view #release-main { flex-direction: column; text-align: center; }
+    #release-disc { width: min(78vw, 360px); }
+    #main-view #release-sub { justify-content: center; }
+    #main-view #release-wave { height: 170px; }
   }
-  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, #rel-peek span { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, #rel-peek span, .disc-spin, .so-strip, #main-view #release-open { animation: none; } }
+  /* the spinning disc's corners must not make the page wider than the screen */
+  #release-disc { overflow: clip; }
 </style>
 <style>
   /* ---------- THEME (dark is the default, light is a full second palette) ---------- */
@@ -2592,11 +2682,14 @@
     <button id="release-label" type="button" aria-label="show or hide the newest release player"><span id="release-label-text">Newest release</span></button>
     <div id="release-body">
     <div id="release-main">
-      <img id="release-art" alt="" hidden>
-      <button id="release-play" type="button" aria-label="play a snippet">&#9654;</button>
+      <div id="release-disc">
+        <div class="disc-spin"><span class="disc-base"></span><img id="release-art" alt="" hidden><span class="disc-hub"></span></div>
+        <span class="disc-sheen"></span>
+        <button id="release-play" type="button" aria-label="play a snippet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14-8z"/></svg></button>
+      </div>
       <div id="release-info">
         <div id="release-title">loading...</div>
-        <div id="release-sub"><span id="release-time">preview</span><button id="release-open" type="button">Stream on all platforms</button></div>
+        <div id="release-sub"><span id="release-time">preview</span><button id="release-open" type="button"><span>Stream on all platforms</span><span class="so-reel" aria-hidden="true"><span class="so-strip"><i class="fa-brands fa-spotify"></i><i class="fa-brands fa-apple"></i><i class="fa-brands fa-soundcloud"></i><i class="fa-brands fa-deezer"></i><i class="fa-brands fa-amazon"></i><i class="fa-brands fa-spotify"></i></span></span></button></div>
       </div>
     </div>
     <canvas id="release-wave"></canvas>
@@ -5712,127 +5805,124 @@
     return waveColors;
   }
 
+  const LINE_PAD = 16;                                    // room for the playhead at both ends of the line
+  const VIZ_BANDS = 40;
+  const vizReduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let vizVal = new Array(VIZ_BANDS).fill(0);
+  let headHover = 0, headOver = false;
+
+  // SoundCloud's player can't be listened to by the page, so there the visualizer follows
+  // the song's real waveform data: how loud this exact moment is compared to the moments around it
+  function scMoment() {
+    const arr = relSamples || seededSamples('toast', 160);
+    const f = relPos / (relDuration || 1) * (arr.length - 1);
+    const i = Math.max(0, Math.min(arr.length - 2, Math.floor(f)));
+    const now = arr[i] + (arr[i + 1] - arr[i]) * (f - i);
+    const span = Math.max(3, Math.round(1500 / (relDuration || 1) * arr.length));
+    let lo = 1, hi = 0;
+    for (let k = Math.max(0, i - span); k <= Math.min(arr.length - 1, i + span); k++) { if (arr[k] < lo) lo = arr[k]; if (arr[k] > hi) hi = arr[k]; }
+    const punch = (now - lo) / (hi - lo + 0.06);
+    return Math.min(1, now * (0.4 + 0.75 * punch));
+  }
+  function vizNoise(k, t) {                                // smooth random movement per band
+    const a = Math.floor(t), f = t - a, e = f * f * (3 - 2 * f);
+    const r = function (n) { const v = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+    return r(a) + (r(a + 1) - r(a)) * e;
+  }
+
   function drawWave() {
     const dpr = window.devicePixelRatio || 1;
     const w = relWave.clientWidth;
     const h = relWave.clientHeight;
     if (!w || !h) return;
-    if (relWave.width !== Math.round(w * dpr)) {
+    if (relWave.width !== Math.round(w * dpr) || relWave.height !== Math.round(h * dpr)) {
       relWave.width = Math.round(w * dpr);
       relWave.height = Math.round(h * dpr);
     }
     relCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     relCtx.clearRect(0, 0, w, h);
-    const barW = 3, gap = 2;
-    const count = Math.floor(w / (barW + gap));
     const mid = h / 2;
-    const dur = relDuration || 1;
-    const playIdx = Math.floor(relPos / dur * count);
+    const live = relPlaying && relReady && !vizReduce;
 
-    // remember colour + loudness of the moment that is playing right now
-    if (relPlaying && relReady) {
-      const live = readLive();
-      const rise = live.level > liveLevel;
-      liveLevel += (live.level - liveLevel) * (rise ? 0.95 : 0.5);   // jumps up instantly, falls quickly
-      liveHue += (live.hue - liveHue) * 0.7;
-      if (barHue.length !== count) { barHue = new Array(count); barBoost = new Array(count); }
-      for (let k = Math.max(0, playIdx - 2); k <= playIdx && k < count; k++) {
-        barHue[k] = liveHue;
-        barBoost[k] = 0.3 + liveLevel * 1.1;
+    // ---- how high every band is right now ----
+    let level = 0;
+    if (live && relMode === 'file' && relAn) {
+      relAn.getByteFrequencyData(relFreq);
+      const binHz = relAC.sampleRate / relAn.fftSize;
+      for (let k = 0; k < VIZ_BANDS; k++) {
+        const a = Math.max(1, Math.floor(35 * Math.pow(14000 / 35, k / VIZ_BANDS) / binHz));
+        const b = Math.max(a, Math.ceil(35 * Math.pow(14000 / 35, (k + 1) / VIZ_BANDS) / binHz));
+        let peak = 0;
+        for (let q = a; q <= b && q < relFreq.length; q++) if (relFreq[q] > peak) peak = relFreq[q];
+        const v = Math.min(1, Math.pow(peak / 255, 1.7) * (0.85 + 0.6 * k / VIZ_BANDS));
+        vizVal[k] += (v - vizVal[k]) * (v > vizVal[k] ? 0.75 : 0.18);
       }
+      level = (vizVal[1] + vizVal[3] + vizVal[5]) / 3;
     } else {
-      liveLevel *= 0.7;
-    }
-
-    const winA = Math.floor(relStart / dur * count);
-    const winB = Math.ceil((relStart + PREVIEW_MS) / dur * count);
-    const step = barW + gap;
-
-    // everything outside the preview: the plain waveform in dark grey
-    for (let i = 0; i < count; i++) {
-      if (i >= winA && i <= winB) continue;
-      const bh = Math.max(3, sampleAt(i, count) * h * 0.94);
-      const xc = i * step + barW / 2;
-      const edge = Math.min(xc, w - xc) / (w * 0.24);                 // 0 at the very edge, 1 a bit inward
-      relCtx.globalAlpha = Math.max(0.05, Math.min(1, edge));          // less visible toward the edges
-      relCtx.fillStyle = getWaveColors().off;
-      relCtx.fillRect(i * step, mid - bh / 2, barW, bh);
-    }
-    relCtx.globalAlpha = 1;
-
-    // inside the preview: an equalizer. sub / bass on the left, high frequencies on the right,
-    // blue (cold) on the left to red (warm) on the right.
-    const X0 = winA * step;
-    const X1 = Math.min(w, (winB + 1) * step - gap);
-    const eqStep = 3, eqW = 2;
-    const M = Math.max(4, Math.floor((X1 - X0) / eqStep));
-    if (specVal.length !== M) { specVal = new Array(M); for (let k = 0; k < M; k++) specVal[k] = 0.1 + 0.16 * (1 - k / M); }
-
-    let fresh = null;
-    if (relPlaying && relReady) {
-      if (relMode === 'file' && relAn) {
-        const binHz = relAC.sampleRate / relAn.fftSize;
-        fresh = new Array(M);
-        for (let k = 0; k < M; k++) {
-          const f0 = 30 * Math.pow(16000 / 30, k / M);
-          const f1 = 30 * Math.pow(16000 / 30, (k + 1) / M);
-          const a = Math.max(1, Math.floor(f0 / binHz));
-          const b = Math.min(relFreq.length - 1, Math.max(a, Math.ceil(f1 / binHz)));
-          let peak = 0, sum = 0;
-          for (let q = a; q <= b; q++) { sum += relFreq[q]; if (relFreq[q] > peak) peak = relFreq[q]; }
-          const val = (peak * 0.6 + sum / (b - a + 1) * 0.4) / 255;
-          const x = k / M;
-          fresh[k] = Math.min(1, Math.pow(val, 1.25) * (1 + 1.6 * x));      // lift the highs a little, like an analyser does
-        }
-      } else {
-        // SoundCloud's player can't be analysed: this is an estimate that follows the song's loudness
-        const tt = performance.now() / 1000;
-        fresh = new Array(M);
-        for (let k = 0; k < M; k++) {
-          const x = k / M;
-          const wob = 0.5 + 0.5 * Math.sin(tt * (3 + k * 0.7) + k * 1.9);
-          fresh[k] = Math.min(1, liveLevel * (1.05 - 0.55 * x) * (0.55 + 0.45 * wob));
-        }
+      const m = live ? scMoment() : 0, t = performance.now() / 1000;
+      for (let k = 0; k < VIZ_BANDS; k++) {
+        const x = k / VIZ_BANDS;
+        const v = live ? m * (1 - 0.4 * x) * (0.35 + 0.95 * vizNoise(k, t * (3.5 + 5 * x))) : 0;
+        vizVal[k] += (v - vizVal[k]) * (v > vizVal[k] ? 0.6 : 0.16);
+        if (vizVal[k] > 1) vizVal[k] = 1;
       }
+      level = m;
+    }
+    liveLevel += (level - liveLevel) * (level > liveLevel ? 0.7 : 0.2);
+    specBusy = vizVal.some(function (v) { return v > 0.004; }) || Math.abs((headOver ? 1 : 0) - headHover) > 0.02;
+
+    // ---- the visualizer: bass in the middle, highs toward both ends, mirrored above and below the line ----
+    if (vizVal.some(function (v) { return v > 0.004; })) {
+      const pts = [], n = VIZ_BANDS * 2 - 1;
+      for (let i = 0; i < n; i++) {
+        const edge = Math.sin(Math.PI * (i + 0.5) / n);    // melts into the line at both ends
+        pts.push(vizVal[Math.abs(i - VIZ_BANDS + 1)] * Math.pow(edge, 0.7));
+      }
+      const spin = performance.now() / 40;
+      const lightMode = document.documentElement.getAttribute('data-theme') === 'light';
+      const gr = relCtx.createLinearGradient(LINE_PAD, 0, w - LINE_PAD, 0);
+      for (let i = 0; i <= 6; i++) gr.addColorStop(i / 6, 'hsl(' + (190 + i * 32 + 22 * Math.sin(spin / 60 + i)) + ', 95%, ' + (lightMode ? 58 : 62) + '%)');
+      relCtx.fillStyle = gr;
+      const step = (w - LINE_PAD * 2) / (n - 1);
+      [[1, 0.22], [0.68, 0.38], [0.36, 0.9]].forEach(function (layer) {
+        const y = function (i, dir) { return mid - dir * pts[i] * layer[0] * (h / 2 - 4); };
+        relCtx.globalAlpha = layer[1];
+        relCtx.beginPath();
+        relCtx.moveTo(LINE_PAD, mid);
+        [1, -1].forEach(function (dir) {
+          const from = dir > 0 ? 0 : n - 1, to = dir > 0 ? n - 1 : 0;
+          for (let i = from; i !== to; i += dir) {         // smooth curve through the bands
+            const x0 = LINE_PAD + i * step, x1 = LINE_PAD + (i + dir) * step;
+            relCtx.quadraticCurveTo(x0, y(i, dir), (x0 + x1) / 2, (y(i, dir) + y(i + dir, dir)) / 2);
+          }
+          relCtx.lineTo(LINE_PAD + to * step, mid);
+        });
+        relCtx.fill();
+      });
+      relCtx.globalAlpha = 1;
     }
 
-    specBusy = !!fresh;
-    for (let k = 0; k < M; k++) {
-      const x = k / M;
-      const idle = 0.1 + 0.16 * (1 - x) + 0.03 * Math.sin(k * 1.7);
-      const target = fresh ? fresh[k] : idle;
-      const rising = target > specVal[k];
-      specVal[k] += (target - specVal[k]) * (rising ? 0.9 : 0.35);      // jumps up on a hit, falls quickly
-      if (Math.abs(target - specVal[k]) > 0.02) specBusy = true;
-      const v = specVal[k];
-      const hue = 225 + 135 * x;                                          // blue -> violet -> red
-      const vib = fresh ? Math.min(1, v * 1.15) : 0;                      // louder = more vibrant
-      const sat = 28 + 72 * vib;
-      const light = document.documentElement.getAttribute('data-theme') === 'light' ? 64 - 20 * vib : 26 + 34 * vib;
-      relCtx.fillStyle = 'hsl(' + hue + ', ' + sat + '%, ' + light + '%)';
-      const bh = Math.max(3, v * h * 0.96);
-      relCtx.fillRect(X0 + k * eqStep, mid - bh / 2, eqW, bh);
-    }
-
-    // the playhead: where in the song you are (it travels across the preview)
-    if (relReady && relPos >= relStart - 50 && relPos <= relStart + PREVIEW_MS + 50) {
-      const px = Math.min(X1, Math.max(X0, X0 + (relPos - relStart) / PREVIEW_MS * (X1 - X0)));
-      const pulse = relPlaying ? liveLevel : 0;
-      relCtx.save();
-      relCtx.shadowColor = getWaveColors().fg;
-      relCtx.shadowBlur = 4 + pulse * 14;
-      relCtx.fillStyle = getWaveColors().fg;
-      const lw = 1.5 + pulse * 1.5;
-      relCtx.fillRect(px - lw / 2, 2, lw, h - 4);
-      relCtx.beginPath();
-      relCtx.arc(px, 4, 3 + pulse * 2, 0, Math.PI * 2);
-      relCtx.fill();
-      relCtx.restore();
-    }
+    // ---- the line + the playhead ----
+    const X0 = LINE_PAD, X1 = w - LINE_PAD;
+    const frac = relReady ? Math.max(0, Math.min(1, (relPos - relStart) / PREVIEW_MS)) : 0;
+    const px = X0 + (X1 - X0) * frac;
+    const fg = getWaveColors().fg;
+    headHover += ((headOver ? 1 : 0) - headHover) * 0.3;
+    relCtx.lineCap = 'round';
+    relCtx.lineWidth = 5;
+    relCtx.strokeStyle = getWaveColors().off;
+    relCtx.beginPath(); relCtx.moveTo(X0, mid); relCtx.lineTo(X1, mid); relCtx.stroke();
+    relCtx.strokeStyle = fg;
+    if (frac > 0) { relCtx.beginPath(); relCtx.moveTo(X0, mid); relCtx.lineTo(px, mid); relCtx.stroke(); }
+    const r = 10 + headHover * 3 + liveLevel * 4;
+    relCtx.fillStyle = fg;
+    relCtx.beginPath(); relCtx.arc(px, mid, r, 0, Math.PI * 2); relCtx.fill();
+    relCtx.fillStyle = '#ff3d7f';
+    relCtx.beginPath(); relCtx.arc(px, mid, r * 0.45, 0, Math.PI * 2); relCtx.fill();
   }
 
   function loop() {
-    if (relPlaying) {
+    if (relPlaying && !headDrag) {
       if (relMode === 'file' && relAudio) tickProgress(relAudio.currentTime * 1000);   // read every frame
       else if (relStamp) relPos = Math.min(relPosRaw + (performance.now() - relStamp), relStart + PREVIEW_MS);
     }
@@ -5844,7 +5934,9 @@
 
   function setPlaying(on) {
     relPlaying = on;
-    relPlay.innerHTML = on ? '&#10074;&#10074;' : '&#9654;';
+    relPlay.innerHTML = on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>'
+                           : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l14-8z"/></svg>';
+    relPlay.setAttribute('aria-label', on ? 'pause' : 'play a snippet');
     relPanel.classList.toggle('playing', on);
     if (!on) relTime.textContent = 'preview';
     kick();
@@ -5876,6 +5968,7 @@
 
   let relPosRaw = 0;
   function tickProgress(ms) {
+    if (headDrag) return;                            // you are holding the playhead
     relPos = ms;
     relPosRaw = ms;
     relStamp = performance.now();
@@ -5907,33 +6000,54 @@
     else startSnippet();
   });
 
-  // only the 30 second preview (the lighter part) can be clicked
+  // the disc: click anywhere on it to play / pause. It bounces, tilts with the mouse and catches the light
+  const relDisc = document.getElementById('release-disc');
+  relDisc.addEventListener('click', function (e) {
+    if (relDisc.animate && !vizReduce) {
+      relDisc.animate([
+        { scale: '1 1', rotate: '0deg' }, { scale: '0.86 0.86', rotate: '-4deg', offset: 0.16 }, { scale: '1.09 1.05', rotate: '3deg', offset: 0.4 },
+        { scale: '0.96 0.98', rotate: '-1.5deg', offset: 0.62 }, { scale: '1.02 1.02', rotate: '0.5deg', offset: 0.82 }, { scale: '1 1', rotate: '0deg' }
+      ], { duration: 620, easing: 'ease-out' });
+    }
+    if (e.composedPath().indexOf(relPlay) < 0) relPlay.click();   // (the icon swaps mid-click, so look at the path, not the target)
+  });
+  relDisc.addEventListener('pointermove', function (e) {
+    if (vizReduce) return;
+    const b = relDisc.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width - 0.5, y = (e.clientY - b.top) / b.height - 0.5;
+    relDisc.style.setProperty('--ry', (x * 22).toFixed(1) + 'deg');
+    relDisc.style.setProperty('--rx', (-y * 22).toFixed(1) + 'deg');
+    relDisc.style.setProperty('--sheen', ((x + y) * 70).toFixed(1) + 'deg');
+  });
+  relDisc.addEventListener('pointerleave', function () { ['--rx', '--ry', '--sheen'].forEach(function (v) { relDisc.style.removeProperty(v); }); });
+
+  // the line covers the 30 second preview: click it or drag the playhead
   function waveTimeAt(e) {
     const rect = relWave.getBoundingClientRect();
-    const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    return frac * (relDuration || 1);
+    const frac = Math.min(1, Math.max(0, (e.clientX - rect.left - LINE_PAD) / (rect.width - LINE_PAD * 2)));
+    return relStart + frac * (PREVIEW_MS - 400);
   }
-  function inSnippet(t) { return t >= relStart && t <= relStart + PREVIEW_MS; }
-
-  relWave.addEventListener('mousemove', function (e) {
-    relWave.style.cursor = relReady && inSnippet(waveTimeAt(e)) ? 'pointer' : 'default';
-  });
-
-  relWave.addEventListener('click', function (e) {
-    if (!relReady || !relDuration) return;
-    const t = waveTimeAt(e);
-    if (!inSnippet(t)) return;                     // greyed out = not playable
+  let headDrag = false;
+  function seekTo(t) {
     relPos = t;
     if (relMode === 'file' || relSkipped) {
       relNeedSeek = false;
+      relPosRaw = t; relStamp = performance.now();
       playerSeek(Math.floor(t));
-      playerPlay();
-    } else {
-      relNeedSeekTo = Math.floor(t);               // SoundCloud seeks here once it really starts
-      playerPlay();
-    }
-    kick();
+    } else relNeedSeekTo = Math.floor(t);          // SoundCloud seeks here once it really starts
+    playerPlay();
+  }
+  relWave.addEventListener('pointerenter', function () { headOver = true; kick(); });
+  relWave.addEventListener('pointerleave', function () { headOver = false; kick(); });
+  relWave.addEventListener('pointerdown', function (e) {
+    if (!relReady || !relDuration || e.button) return;
+    headDrag = true;
+    try { relWave.setPointerCapture(e.pointerId); } catch (err) {}
+    relPos = waveTimeAt(e); drawWave();
   });
+  relWave.addEventListener('pointermove', function (e) { if (headDrag) { relPos = waveTimeAt(e); drawWave(); } });
+  relWave.addEventListener('pointerup', function (e) { if (!headDrag) return; headDrag = false; seekTo(waveTimeAt(e)); kick(); });
+  relWave.addEventListener('pointercancel', function () { headDrag = false; });
 
   window.addEventListener('resize', drawWave);
 
@@ -6051,7 +6165,7 @@
             found = true;
             clearTimeout(fail);
             loadedTrack = true;
-            const art = (t.artwork_url || (t.user && t.user.avatar_url) || '').replace('-large', '-t200x200');
+            const art = (t.artwork_url || (t.user && t.user.avatar_url) || '').replace('-large', '-t500x500');
             const r = { title: t.title, url: t.permalink_url || SC_PROFILE, art: art };
             showRelease(r);
             try { localStorage.setItem('toast_newest', JSON.stringify(r)); } catch (e) {}
@@ -7092,6 +7206,7 @@
   var bimg = document.getElementById('banner-img'), smear = document.getElementById('smear');
   function drawSmear() {
     if (!bimg || !smear || !bimg.complete || !bimg.naturalWidth) return;
+    document.getElementById('hero').style.setProperty('--ar', (bimg.naturalWidth / bimg.naturalHeight).toFixed(3));   // the banner's shape decides how wide it can get
     var d = Math.min(2, window.devicePixelRatio || 1), W = smear.clientWidth, H = smear.clientHeight;
     if (!W || !H) return;
     smear.width = Math.round(W * d); smear.height = Math.round(H * d);
@@ -7118,6 +7233,26 @@
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'source-over';
   }
+  // if the picture has a plain white background, make the part right of the art see-through (so dark mode has no white box)
+  function clearWhite(c) {
+    var w = c.width, h = c.height, x = c.getContext('2d'), im = x.getImageData(0, 0, w, h), d = im.data, st = [];
+    function white(i) { var q = i * 4; return d[q + 3] > 200 && d[q] > 236 && d[q + 1] > 236 && d[q + 2] > 236; }
+    if (!white(w - 1 + Math.floor(h * 0.02) * w)) return;
+    for (var y = 0; y < h; y++) st.push(y * w + w - 1);
+    for (var a = w - 1; a > 0 && white(a); a--) st.push(a);
+    for (var b = w - 1; b > 0 && white((h - 1) * w + b); b--) st.push((h - 1) * w + b);
+    while (st.length) {
+      var i = st.pop();
+      if (!white(i)) continue;
+      d[i * 4 + 3] = 0;
+      var cx = i % w;
+      if (cx > 0) st.push(i - 1);
+      if (cx < w - 1) st.push(i + 1);
+      if (i >= w) st.push(i - w);
+      if (i < w * (h - 1)) st.push(i + w);
+    }
+    x.putImageData(im, 0, 0);
+  }
   function trimBanner() {
     if (bimg.dataset.trimmed) return drawSmear();
     bimg.dataset.trimmed = '1';
@@ -7125,14 +7260,22 @@
       var w = bimg.naturalWidth, h = bimg.naturalHeight, c = document.createElement('canvas');
       c.width = w; c.height = h;
       var x = c.getContext('2d'); x.drawImage(bimg, 0, 0);
-      var px = x.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
-      for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx += 2) {
-        if (px[(yy * w + xx) * 4 + 3] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      // blank = see-through or plain white. A row / column counts as art only if a real part of it is painted,
+      // so a few stray pixels can't keep the empty space in
+      var px = x.getImageData(0, 0, w, h).data, cols = new Uint32Array(w), rows = new Uint32Array(h);
+      for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx++) {
+        var q = (yy * w + xx) * 4;
+        if (px[q + 3] > 40 && !(px[q] > 244 && px[q + 1] > 244 && px[q + 2] > 244)) { cols[xx]++; rows[yy]++; rows[yy + 1 < h ? yy + 1 : yy]++; }
       }
-      x1 = Math.min(w - 1, x1 + 2); y1 = Math.min(h - 1, y1 + 2);
-      if (x1 < 0 || (x0 <= 2 && y0 <= 2 && x1 >= w - 3 && y1 >= h - 3)) return drawSmear();   // nothing to trim
+      var x0 = 0, x1 = w - 1, y0 = 0, y1 = h - 1;
+      while (x1 > 0 && cols[x1] < h / 2 * 0.02) x1--;
+      while (x0 < x1 && cols[x0] < h / 2 * 0.02) x0++;
+      while (y1 > 0 && rows[y1] < (x1 - x0) * 0.02) y1--;
+      while (y0 < y1 && rows[y0] < (x1 - x0) * 0.02) y0++;
+      if (x1 - x0 < 20 || y1 - y0 < 20 || (x0 <= 2 && y0 <= 2 && x1 >= w - 3 && y1 >= h - 3)) return drawSmear();   // nothing to trim
       var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
       o.getContext('2d').drawImage(bimg, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      clearWhite(o);
       o.toBlob(function (b) { if (b) bimg.src = URL.createObjectURL(b); else drawSmear(); });
     } catch (e) { drawSmear(); }
   }
