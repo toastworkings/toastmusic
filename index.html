@@ -169,22 +169,23 @@
     gap: 30px;
     margin-top: 30px;
   }
-  .find-col { flex: 1 1 auto; text-align: left; padding: 0 0 56px 4vw; }
+  .find-col { position: relative; z-index: 1; flex: 1 1 auto; text-align: left; padding: 0 0 56px 4vw; }
   .find { margin: 0; font: 400 clamp(40px, 5.4vw, 80px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
-  .plat { display: grid; grid-template-columns: repeat(3, 70px); gap: 14px 18px; margin-top: 26px; }
+  .plat { display: grid; grid-template-columns: repeat(3, 104px); gap: 16px 22px; margin-top: 30px; }
   .plat a {
-    width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;
-    color: var(--fg); font-size: 44px; text-decoration: none; border-radius: 18px;
+    width: 104px; height: 104px; display: flex; align-items: center; justify-content: center;
+    color: var(--fg); font-size: 72px; text-decoration: none; border-radius: 18px;
     transition: transform 0.18s ease-out, background 0.18s;
   }
   .plat a:hover { transform: translateY(-5px) rotate(-6deg) scale(1.1); background: rgba(127, 127, 127, 0.12); }
   .banner-wrap {
-    position: relative;
-    flex: none;
-    width: min(54vw, 780px);
-    margin-right: -22px;                            /* right up against the edge of the screen */
+    position: absolute;                             /* pinned to the bottom-right corner of the first screen */
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    width: auto;                            /* right up against the edge of the screen */
   }
-  #banner-img { display: block; width: 100%; height: auto; border-radius: 24px 0 0 0; }
+  #banner-img { display: block; width: auto; height: clamp(280px, calc(100svh - 480px), 72vh); max-width: 64vw; object-fit: contain; object-position: right bottom; }
   /* the banner melts down into the newest release */
   #smear { display: block; position: absolute; left: 0; top: 100%; width: 100%; height: 280px; pointer-events: none; }
 
@@ -195,14 +196,17 @@
     height: auto !important;
     z-index: 1 !important;
     pointer-events: auto !important;
-    display: block !important;
-    padding: 320px 22px 140px;
+    display: flex !important;
+    align-items: center;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 300px 22px 120px;
   }
   #main-view > #release-zone::before { display: none; }
   #main-view #release-panel {
     position: relative;
     left: auto; bottom: auto;
-    width: min(900px, 100%);
+    width: min(1180px, 100%);
     margin: 0 auto;
     padding: 0;
     transform: none !important;
@@ -210,21 +214,22 @@
     user-select: auto; -webkit-user-select: auto;
   }
   #main-view #release-panel::before { display: none; }
-  #main-view #release-label { height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(40px, 7vw, 84px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; }
+  #main-view #release-label { height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(46px, 8.5vw, 120px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; }
   #main-view #release-label-text { animation: none; }
-  #main-view #release-body { opacity: 1 !important; padding: 28px; border: 3px solid var(--fg); border-radius: 26px; box-shadow: 8px 8px 0 var(--fg); background: var(--bg); }
-  #main-view #release-main { gap: 26px; margin: 0; }
-  #main-view #release-art { width: clamp(110px, 22vw, 210px); height: clamp(110px, 22vw, 210px); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
-  #main-view #release-play { width: 76px; height: 76px; font-size: 28px; }
-  #main-view #release-title { font: 700 clamp(22px, 3.6vw, 40px)/1.1 'Poppins', sans-serif; white-space: normal; }
+  #main-view #release-body { opacity: 1 !important; padding: 0; background: none; border: 0; box-shadow: none; }
+  #main-view #release-main { gap: 36px; margin: 0; }
+  #main-view #release-art { width: clamp(140px, 30vw, 360px); height: clamp(140px, 30vw, 360px); border-radius: 22px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25); }
+  #main-view #release-play { width: 104px; height: 104px; font-size: 40px; }
+  #main-view #release-title { font: 700 clamp(28px, 4.8vw, 62px)/1.05 'Poppins', sans-serif; white-space: normal; }
   #main-view #release-sub { margin-top: 12px; font-size: 16px; align-items: center; flex-wrap: wrap; }
-  #main-view #release-time { font-size: 17px; }
+  #main-view #release-time { display: none; }      /* no preview label */
+  #main-view #release-sub { margin-top: 22px; }
   #main-view #release-open {
-    padding: 10px 18px; border-radius: 12px; background: var(--fg); color: var(--bg); text-decoration: none;
-    font: 700 15px 'Poppins', sans-serif; letter-spacing: 0; transition: transform 0.15s;
+    padding: 14px 24px; border-radius: 14px; background: var(--fg); color: var(--bg); text-decoration: none;
+    font: 700 18px 'Poppins', sans-serif; letter-spacing: 0; transition: transform 0.15s;
   }
   #main-view #release-open:hover { transform: scale(1.04); color: var(--bg); }
-  #main-view #release-wave { height: 120px; margin-top: 24px; }
+  #main-view #release-wave { height: 190px; margin-top: 40px; }
 
   /* the little tab at the bottom of the screen that points down to it */
   #rel-peek {
@@ -244,6 +249,7 @@
     transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
   #rel-peek.away { transform: translate(-50%, 110%); }
+  #main-view[hidden] ~ #rel-peek { display: none; }
   #rel-peek span { display: inline-block; animation: peekBob 1.4s ease-in-out infinite; }
   @keyframes peekBob { 50% { transform: translateY(3px); } }
 
@@ -251,14 +257,14 @@
     #hero { padding-top: 70px; }
     .hero-bottom { flex-direction: column; align-items: stretch; }
     .find-col { text-align: center; padding: 0; }
-    .plat { justify-content: center; grid-template-columns: repeat(6, 50px); gap: 6px; }
-    .plat a { width: 50px; height: 50px; font-size: 32px; }
-    .banner-wrap { width: calc(100% + 44px); margin: 10px -22px 0; }
+    .plat { justify-content: center; grid-template-columns: repeat(3, 76px); gap: 10px 20px; }
+    .plat a { width: 76px; height: 76px; font-size: 52px; }
+    .banner-wrap { position: relative; right: auto; bottom: auto; width: calc(100% + 44px); margin: 10px -22px 0; }
+    #banner-img { width: 100%; height: auto; max-width: none; }
     #banner-img { border-radius: 0; }
     #smear { height: 180px; }
     #main-view > #release-zone { padding-top: 220px; }
     #main-view #release-main { flex-wrap: wrap; }
-    #main-view #release-body { padding: 18px; }
   }
   @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, #rel-peek span { animation: none; } }
 </style>
@@ -4664,20 +4670,33 @@
     const animate = !reduceMotion && mainView.animate && !mainView.hidden;
     rolling = true;
     const myToken = ++rollToken;
-    window.scrollTo(0, 0);
+    // the page rolls straight away; the results drop in as soon as they have loaded
+    const dataP = loadResults().catch(function () { resultsList = []; });
+    let rolled = !animate, filled = false;
+    const fill = function () {
+      if (myToken !== rollToken || filled) return;
+      filled = true;
+      buildPodium();
+      if (!resultsList.length && podium.firstChild) podium.firstChild.textContent = "couldn't load the results (or there are none yet)";
+      if (!reduceMotion) podium.querySelectorAll('.rs').forEach(function (el, i) {
+        el.animate([{ transform: 'translateY(50px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, delay: i * 90, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' });
+      });
+      if (rolled) { resultsList.forEach(paintResult); startResultsFx(); }
+    };
     podium.textContent = '';
-    try { await loadResults(); }
-    catch (err) {
-      resultsList = [];
-    }
-    if (myToken !== rollToken) return;
+    const wait = document.createElement('div');
+    wait.id = 'results-empty';
+    wait.textContent = 'loading the results...';
+    podium.appendChild(wait);
+    const sy = window.scrollY;
+    const peekEl = document.getElementById('rel-peek');
+    if (peekEl) peekEl.classList.add('away');
     resultsView.hidden = false;
-    buildPodium();
-    if (!resultsList.length && podium.firstChild) podium.firstChild.textContent = resultsList.length ? '' : "couldn't load the results (or there are none yet)";
+    dataP.then(fill);
     if (!animate) {
       mainView.hidden = true;
       rolling = false;
-      startResultsFx();
+      window.scrollTo(0, 0);
       return;
     }
     const H = window.innerHeight, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
@@ -4687,10 +4706,13 @@
     mainView.style.position = 'fixed';
     mainView.style.left = '0';
     mainView.style.right = '0';
-    mainView.style.top = '0';
+    mainView.style.top = (-sy) + 'px';                       // stays exactly where you were looking
+    mainView.style.height = (sy + H) + 'px';                 // and only what was on screen rolls away (not the newest release below it)
+    mainView.style.overflow = 'hidden';
     mainView.style.zIndex = '1';
+    window.scrollTo(0, 0);
     // first place rises fastest, then 2nd and 3rd, then the vote button
-    const order = [podium.querySelector('.r1'), podium.querySelector('.r2'), podium.querySelector('.r3'), document.getElementById('results-vote')].filter(Boolean);
+    const order = [podium, document.getElementById('results-vote')].filter(Boolean);
     let longest = 900;
     order.forEach(function (el, i) {
       const dur = 780 + i * 130;
@@ -4709,14 +4731,16 @@
       mainView.style.left = '';
       mainView.style.right = '';
       mainView.style.top = '';
+      mainView.style.height = '';
+      mainView.style.overflow = '';
       mainView.style.zIndex = '';
       mainAnim.cancel();
       resultsView.style.position = '';
       resultsView.style.zIndex = '';
       resultsView.style.overflow = '';
       rolling = false;
-      resultsList.forEach(paintResult);    // the bars know their real width now
-      startResultsFx();
+      rolled = true;
+      if (filled) { resultsList.forEach(paintResult); startResultsFx(); }   // the bars know their real width now
     };
     mainAnim.finished.then(function () { setTimeout(finish, Math.max(0, longest - 850) + 30); }, finish);
   }
@@ -7094,8 +7118,27 @@
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'source-over';
   }
+  function trimBanner() {
+    if (bimg.dataset.trimmed) return drawSmear();
+    bimg.dataset.trimmed = '1';
+    try {
+      var w = bimg.naturalWidth, h = bimg.naturalHeight, c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      var x = c.getContext('2d'); x.drawImage(bimg, 0, 0);
+      var px = x.getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx += 2) {
+        if (px[(yy * w + xx) * 4 + 3] > 12) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      }
+      x1 = Math.min(w - 1, x1 + 2); y1 = Math.min(h - 1, y1 + 2);
+      if (x1 < 0 || (x0 <= 2 && y0 <= 2 && x1 >= w - 3 && y1 >= h - 3)) return drawSmear();   // nothing to trim
+      var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+      o.getContext('2d').drawImage(bimg, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      o.toBlob(function (b) { if (b) bimg.src = URL.createObjectURL(b); else drawSmear(); });
+    } catch (e) { drawSmear(); }
+  }
   if (bimg) {
-    if (bimg.complete) drawSmear(); else bimg.addEventListener('load', drawSmear);
+    if (bimg.complete && bimg.naturalWidth) trimBanner();
+    bimg.addEventListener('load', trimBanner);
     bimg.addEventListener('error', function () { bimg.parentNode.style.visibility = 'hidden'; });
     window.addEventListener('resize', function () { clearTimeout(drawSmear._t); drawSmear._t = setTimeout(drawSmear, 150); });
   }
@@ -7104,7 +7147,7 @@
   var peek = document.getElementById('rel-peek'), relZone = document.getElementById('release-zone');
   if (peek && relZone) {
     peek.addEventListener('click', function () { relZone.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
-    var check = function () { peek.classList.toggle('away', window.scrollY > window.innerHeight * 0.3 || document.getElementById('main-view').hidden); };
+    var check = function () { peek.classList.toggle('away', window.scrollY > window.innerHeight * 0.3 || document.getElementById('main-view').hidden || !document.getElementById('results-view').hidden); };
     window.addEventListener('scroll', check, { passive: true });
     setInterval(check, 500);
     check();
