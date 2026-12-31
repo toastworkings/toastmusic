@@ -156,10 +156,14 @@
   .price.rbx .big { color: #0b6cf5; }
   .info { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .info > div { padding: 20px 22px; border: 2px solid var(--line); border-radius: 22px; }
+  .info > div:last-child { grid-column: 1 / -1; }
   .info h3 { margin: 0 0 8px; font: 400 22px 'Lilita One', sans-serif; }
   .info p { margin: 0; color: var(--fg2); }
   .copy { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: #5865f2; color: #fff; border: 0; border-radius: 10px; font: 600 14px 'Poppins', sans-serif; cursor: pointer; }
   .copy:hover { background: #4752c4; }
+  .copy.mail-copy { background: #e23c3c; }
+  .copy.mail-copy:hover { background: #c22d2d; }
+  .mail { color: inherit; font-weight: 700; overflow-wrap: anywhere; }
   .pay { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .pay span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; background: var(--card); border-radius: 999px; font-size: 14px; font-weight: 600; }
   .pay i {                                   /* the brand logo, coloured in its brand colour */
@@ -310,6 +314,11 @@
             <button class="copy" id="copy" type="button">Copy username</button>
           </div>
           <div>
+            <h3>Or send me an email</h3>
+            <p>at <a class="mail" href="mailto:toast.adress@gmail.com">toast.adress@gmail.com</a></p>
+            <button class="copy mail-copy" id="copy-mail" type="button">Copy email</button>
+          </div>
+          <div>
             <h3>Payment</h3>
             <p>I take:</p>
             <div class="pay"><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/paypal.svg);--c:#003087"></i>PayPal</span><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/kofi.svg);--c:#ff5e5b"></i>Ko-fi</span><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/roblox.svg);--c:#000"></i>Roblox</span><span><i style="--logo:url(https://cdn.jsdelivr.net/npm/simple-icons@11.14.0/icons/steam.svg);--c:#171a21"></i>Steam</span></div>
@@ -380,12 +389,16 @@
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && track.classList.contains('tldr')) showTldr(false); });
 
-  document.getElementById('copy').onclick = function () {
-    var b = this;
-    function done() { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = 'Copy username'; }, 1500); }
-    if (navigator.clipboard) navigator.clipboard.writeText('toastworks').then(done, function () { b.textContent = 'toastworks'; });
-    else b.textContent = 'toastworks';
-  };
+  function copyButton(id, text) {
+    document.getElementById(id).onclick = function () {
+      var b = this, label = b.dataset.label || (b.dataset.label = b.textContent);
+      function done() { b.textContent = 'Copied!'; setTimeout(function () { b.textContent = label; }, 1500); }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { b.textContent = text; });
+      else b.textContent = text;
+    };
+  }
+  copyButton('copy', 'toastworks');
+  copyButton('copy-mail', 'toast.adress@gmail.com');
 
   /* ---------- the song cards: artwork + title straight from SoundCloud ---------- */
   var cards = Array.prototype.slice.call(document.querySelectorAll('.song'));
