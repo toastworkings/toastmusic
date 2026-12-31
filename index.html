@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>toast</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Indie+Flower&family=Barrio&family=Silkscreen&family=Bruno+Ace+SC&family=Libre+Barcode+39+Text&family=Rubik+Iso&family=Frijole&family=Palette+Mosaic&family=Single+Day&family=Just+Me+Again+Down+Here&family=Tiny5&family=Atma:wght@600&family=Crafty+Girls&family=Doto:wght@900&family=Archivo+Black&family=Pixelify+Sans:wght@700&family=Bungee&family=Caveat+Brush&display=swap" rel="stylesheet">
 <script>
   // intro: hide everything until the opening animation is set up (skipped for reduced motion)
   document.documentElement.classList.add('gate');   // everything waits behind the TOAST button
@@ -44,14 +44,28 @@
 
   /* ---------- the new front page ---------- */
   #who-is-toast, #submit-box { display: none !important; }    /* the old title and the submission box are retired */
-  #hero { width: 100%; max-width: 1060px; padding: 70px 22px 90px; box-sizing: border-box; text-align: center; color: var(--fg); }
+  #main-view:not([hidden]) { display: block !important; min-height: 0 !important; }
+  #hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+    box-sizing: border-box;
+    padding: 64px 22px 0;
+    color: var(--fg);
+  }
+  .hero-top { text-align: center; }
+
+  /* the big pixel title, glitching now and then */
   .glitch {
     position: relative;
     display: inline-block;
     margin: 0;
-    font: 900 clamp(64px, 15vw, 168px)/0.95 'Doto', 'Silkscreen', monospace;
-    letter-spacing: 0.04em;
+    font: 700 clamp(92px, 17vw, 220px)/0.9 'Pixelify Sans', 'Silkscreen', monospace;
+    letter-spacing: 0.02em;
     color: var(--fg);
+    text-shadow: 0.045em 0.045em 0 rgba(127, 127, 127, 0.28);
   }
   .glitch::before, .glitch::after {
     content: attr(data-text);
@@ -59,80 +73,194 @@
     inset: 0;
     pointer-events: none;
     opacity: 0;
+    text-shadow: none;
   }
   .glitch::before { color: #ff1f5a; animation: glitchA 4.2s steps(1) infinite; }
   .glitch::after { color: #00d2ff; animation: glitchB 4.2s steps(1) infinite; }
   .glitch .g-inner { display: inline-block; animation: glitchMain 4.2s steps(1) infinite; }
   @keyframes glitchMain {
     0%, 70%, 74%, 90%, 92%, 100% { transform: none; }
-    71% { transform: translate(3px, -1px) skewX(-6deg); }
-    72% { transform: translate(-4px, 1px); }
-    73% { transform: translate(2px, 0) skewX(4deg); }
-    91% { transform: translate(-3px, 1px); }
+    71% { transform: translate(4px, -1px) skewX(-7deg); }
+    72% { transform: translate(-5px, 1px); }
+    73% { transform: translate(2px, 0) skewX(5deg); }
+    91% { transform: translate(-4px, 1px); }
   }
   @keyframes glitchA {
     0%, 70%, 74%, 89%, 93%, 100% { opacity: 0; transform: none; clip-path: none; }
-    71% { opacity: 0.85; transform: translate(-6px, 0); clip-path: inset(10% 0 55% 0); }
-    72% { opacity: 0.85; transform: translate(5px, 2px); clip-path: inset(60% 0 8% 0); }
-    73% { opacity: 0.85; transform: translate(-3px, -2px); clip-path: inset(30% 0 35% 0); }
-    90% { opacity: 0.7; transform: translate(4px, 0); clip-path: inset(0 0 70% 0); }
-    91%, 92% { opacity: 0.7; transform: translate(-4px, 1px); clip-path: inset(75% 0 0 0); }
+    71% { opacity: 0.9; transform: translate(-8px, 0); clip-path: inset(10% 0 55% 0); }
+    72% { opacity: 0.9; transform: translate(7px, 2px); clip-path: inset(60% 0 8% 0); }
+    73% { opacity: 0.9; transform: translate(-4px, -2px); clip-path: inset(30% 0 35% 0); }
+    90% { opacity: 0.75; transform: translate(5px, 0); clip-path: inset(0 0 70% 0); }
+    91%, 92% { opacity: 0.75; transform: translate(-5px, 1px); clip-path: inset(75% 0 0 0); }
   }
   @keyframes glitchB {
     0%, 70%, 74%, 89%, 93%, 100% { opacity: 0; transform: none; clip-path: none; }
-    71% { opacity: 0.85; transform: translate(6px, 1px); clip-path: inset(50% 0 20% 0); }
-    72% { opacity: 0.85; transform: translate(-5px, -1px); clip-path: inset(5% 0 70% 0); }
-    73% { opacity: 0.85; transform: translate(3px, 2px); clip-path: inset(40% 0 25% 0); }
-    90%, 91% { opacity: 0.7; transform: translate(-5px, 0); clip-path: inset(20% 0 50% 0); }
-    92% { opacity: 0.7; transform: translate(3px, -1px); clip-path: inset(65% 0 5% 0); }
+    71% { opacity: 0.9; transform: translate(8px, 1px); clip-path: inset(50% 0 20% 0); }
+    72% { opacity: 0.9; transform: translate(-7px, -1px); clip-path: inset(5% 0 70% 0); }
+    73% { opacity: 0.9; transform: translate(4px, 2px); clip-path: inset(40% 0 25% 0); }
+    90%, 91% { opacity: 0.75; transform: translate(-6px, 0); clip-path: inset(20% 0 50% 0); }
+    92% { opacity: 0.75; transform: translate(4px, -1px); clip-path: inset(65% 0 5% 0); }
   }
-  .vgm { margin: 10px 0 0; font: 400 clamp(18px, 2.6vw, 28px)/1 'Silkscreen', monospace; letter-spacing: 0.35em; text-transform: uppercase; }
-  .facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; margin: 34px 0 0; }
-  .fact {
-    position: relative;
-    padding: 9px 26px;
-    font: 400 clamp(18px, 2.4vw, 26px)/1 'Archivo Black', sans-serif;
+
+  /* "vgm artist": typed out letter by letter with a blinking cursor */
+  .vgm {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 0;
+    padding: 8px 18px;
+    background: var(--fg);
+    color: var(--bg);
+    font: 400 clamp(16px, 2.2vw, 24px)/1 'Silkscreen', monospace;
+    letter-spacing: 0.32em;
     text-transform: uppercase;
-    color: var(--fg);
-    background: var(--bg);
-    /* a pixel-ish tag shape with notched corners */
-    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+    transform: rotate(-1.5deg);
   }
-  .fact::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fg);
-    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%,
-      3px 50%, 15.5px calc(100% - 3px), calc(100% - 15.5px) calc(100% - 3px), calc(100% - 3px) 50%, calc(100% - 15.5px) 3px, 15.5px 3px, 3px 50%, 0 50%);
-  }
-  .fact { isolation: isolate; }
-  .flag {
-    width: 62px; height: 40px; flex: none; border-radius: 8px; overflow: hidden;
+  .vgm .cur { width: 0.6em; height: 1em; background: var(--bg); animation: curBlink 1s steps(1) infinite; }
+  @keyframes curBlink { 50% { opacity: 0; } }
+
+  /* the facts: stickers slapped on the page */
+  .facts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 26px; margin: 38px 0 0; }
+  .sticker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px 12px 16px;
     border: 3px solid var(--fg);
-    background: linear-gradient(#fff 50%, #dc143c 50%);
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), 3px 3px 0 var(--fg);
-    animation: flagWave 3s ease-in-out infinite;
+    border-radius: 16px;
+    background: var(--st, #ffd23f);
+    color: #141416;
+    box-shadow: 5px 5px 0 var(--fg);
+    transform: rotate(var(--r, -4deg));
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+    text-align: left;
+    cursor: default;
   }
-  @keyframes flagWave { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-  .find { margin: 56px 0 0; font: 400 clamp(46px, 9vw, 104px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
-  .links-row { display: flex; align-items: center; justify-content: center; gap: 46px; margin: 40px 0 0; }
-  .banner-wrap { flex: 1 1 0; max-width: 560px; min-width: 0; }
-  #banner-img { display: block; width: 100%; height: auto; border-radius: 18px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18); transform: rotate(-2deg); transition: transform 0.3s ease-out; }
-  #banner-img:hover { transform: rotate(0) scale(1.02); }
-  .plat { display: grid; grid-template-columns: repeat(3, 76px); gap: 18px 22px; flex: none; }
+  .sticker:hover { transform: rotate(0deg) scale(1.08); }
+  .sticker .num { font: 700 clamp(40px, 5vw, 56px)/0.9 'Pixelify Sans', monospace; }
+  .sticker .lbl { font: 400 clamp(13px, 1.4vw, 16px)/1.15 'Bungee', 'Archivo Black', sans-serif; text-transform: uppercase; }
+  .sticker .lbl small { display: block; font: 400 clamp(17px, 1.8vw, 21px)/1 'Caveat Brush', cursive; text-transform: none; opacity: 0.8; }
+  .sticker.age { --st: #ff7eb6; --r: 3deg; }
+  .sticker.pl { --st: #ffffff; --r: -1deg; padding: 10px 18px 10px 12px; }
+  .flag {
+    position: relative;
+    width: 60px; height: 40px; flex: none; border-radius: 6px; overflow: hidden;
+    border: 2px solid #141416;
+    background: linear-gradient(#fff 50%, #dc143c 50%);
+    animation: flagWave 2.6s ease-in-out infinite;
+    transform-origin: left center;
+  }
+  .flag::after {                                    /* a shine moving across, like a waving flag */
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.55) 40%, transparent 60%);
+    background-size: 220% 100%;
+    animation: flagShine 2.6s ease-in-out infinite;
+  }
+  @keyframes flagWave { 0%, 100% { transform: skewY(-3deg); } 50% { transform: skewY(3deg) scaleX(0.96); } }
+  @keyframes flagShine { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+
+  /* find me on + the logos at the bottom left, the banner stuck to the bottom right */
+  .hero-bottom {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 30px;
+    margin-top: 30px;
+  }
+  .find-col { flex: 1 1 auto; text-align: left; padding: 0 0 56px 4vw; }
+  .find { margin: 0; font: 400 clamp(40px, 5.4vw, 80px)/0.95 'Archivo Black', sans-serif; text-transform: uppercase; letter-spacing: -0.01em; }
+  .plat { display: grid; grid-template-columns: repeat(3, 70px); gap: 14px 18px; margin-top: 26px; }
   .plat a {
-    width: 76px; height: 76px; display: flex; align-items: center; justify-content: center;
-    color: var(--fg); font-size: 46px; text-decoration: none; border-radius: 18px;
+    width: 70px; height: 70px; display: flex; align-items: center; justify-content: center;
+    color: var(--fg); font-size: 44px; text-decoration: none; border-radius: 18px;
     transition: transform 0.18s ease-out, background 0.18s;
   }
-  .plat a:hover { transform: translateY(-5px) rotate(-6deg) scale(1.1); background: var(--surface2, rgba(127, 127, 127, 0.12)); }
-  .plat a.ng { font: 400 28px 'Archivo Black', sans-serif; }
-  @media (max-width: 760px) {
-    #hero { padding-top: 60px; }
-    .links-row { flex-direction: column; gap: 28px; }
-    .banner-wrap { width: 100%; }
-    .plat { grid-template-columns: repeat(4, 64px); gap: 12px; }
-    .plat a { width: 64px; height: 64px; font-size: 38px; }
+  .plat a:hover { transform: translateY(-5px) rotate(-6deg) scale(1.1); background: rgba(127, 127, 127, 0.12); }
+  .banner-wrap {
+    position: relative;
+    flex: none;
+    width: min(54vw, 780px);
+    margin-right: -22px;                            /* right up against the edge of the screen */
   }
-  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag { animation: none; } }
+  #banner-img { display: block; width: 100%; height: auto; border-radius: 24px 0 0 0; }
+  /* the banner melts down into the newest release */
+  #smear { display: block; position: absolute; left: 0; top: 100%; width: 100%; height: 280px; pointer-events: none; }
+
+  /* ---------- the newest release: its own big section below ---------- */
+  #main-view > #release-zone {
+    position: relative !important;
+    inset: auto !important;
+    height: auto !important;
+    z-index: 1 !important;
+    pointer-events: auto !important;
+    display: block !important;
+    padding: 320px 22px 140px;
+  }
+  #main-view > #release-zone::before { display: none; }
+  #main-view #release-panel {
+    position: relative;
+    left: auto; bottom: auto;
+    width: min(900px, 100%);
+    margin: 0 auto;
+    padding: 0;
+    transform: none !important;
+    transition: none;
+    user-select: auto; -webkit-user-select: auto;
+  }
+  #main-view #release-panel::before { display: none; }
+  #main-view #release-label { height: auto; margin: 0 0 28px; cursor: default; pointer-events: none; font: 400 clamp(40px, 7vw, 84px)/1 'Archivo Black', sans-serif; letter-spacing: -0.01em; text-transform: uppercase; }
+  #main-view #release-label-text { animation: none; }
+  #main-view #release-body { opacity: 1 !important; padding: 28px; border: 3px solid var(--fg); border-radius: 26px; box-shadow: 8px 8px 0 var(--fg); background: var(--bg); }
+  #main-view #release-main { gap: 26px; margin: 0; }
+  #main-view #release-art { width: clamp(110px, 22vw, 210px); height: clamp(110px, 22vw, 210px); border-radius: 16px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); }
+  #main-view #release-play { width: 76px; height: 76px; font-size: 28px; }
+  #main-view #release-title { font: 700 clamp(22px, 3.6vw, 40px)/1.1 'Poppins', sans-serif; white-space: normal; }
+  #main-view #release-sub { margin-top: 12px; font-size: 16px; align-items: center; flex-wrap: wrap; }
+  #main-view #release-time { font-size: 17px; }
+  #main-view #release-open {
+    padding: 10px 18px; border-radius: 12px; background: var(--fg); color: var(--bg); text-decoration: none;
+    font: 700 15px 'Poppins', sans-serif; letter-spacing: 0; transition: transform 0.15s;
+  }
+  #main-view #release-open:hover { transform: scale(1.04); color: var(--bg); }
+  #main-view #release-wave { height: 120px; margin-top: 24px; }
+
+  /* the little tab at the bottom of the screen that points down to it */
+  #rel-peek {
+    position: fixed;
+    left: 50%;
+    bottom: 0;
+    z-index: 12;
+    padding: 9px 20px 12px;
+    background: var(--fg);
+    color: var(--bg);
+    border: 0;
+    border-radius: 14px 14px 0 0;
+    font: 400 12px 'Silkscreen', monospace;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transform: translate(-50%, 0);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #rel-peek.away { transform: translate(-50%, 110%); }
+  #rel-peek span { display: inline-block; animation: peekBob 1.4s ease-in-out infinite; }
+  @keyframes peekBob { 50% { transform: translateY(3px); } }
+
+  @media (max-width: 860px) {
+    #hero { padding-top: 70px; }
+    .hero-bottom { flex-direction: column; align-items: stretch; }
+    .find-col { text-align: center; padding: 0; }
+    .plat { justify-content: center; grid-template-columns: repeat(6, 50px); gap: 6px; }
+    .plat a { width: 50px; height: 50px; font-size: 32px; }
+    .banner-wrap { width: calc(100% + 44px); margin: 10px -22px 0; }
+    #banner-img { border-radius: 0; }
+    #smear { height: 180px; }
+    #main-view > #release-zone { padding-top: 220px; }
+    #main-view #release-main { flex-wrap: wrap; }
+    #main-view #release-body { padding: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .glitch::before, .glitch::after, .glitch .g-inner, .flag, .flag::after, .vgm .cur, #rel-peek span { animation: none; } }
 </style>
 <style>
   /* ---------- THEME (dark is the default, light is a full second palette) ---------- */
@@ -2402,24 +2530,28 @@
 <div id="main-view">
   <p id="who-is-toast">Toast</p>
   <section id="hero">
-    <h1 class="glitch" data-text="TOAST"><span class="g-inner">TOAST</span></h1>
-    <p class="vgm">vgm artist</p>
-    <div class="facts">
-      <span class="fact">3 Y/musician</span>
-      <span class="flag" role="img" aria-label="Poland" title="Poland"></span>
-      <span class="fact">17 years old</span>
+    <div class="hero-top">
+      <h1 class="glitch" data-text="TOAST"><span class="g-inner">TOAST</span></h1>
+      <div><p class="vgm"><span id="vgm-text" aria-label="vgm artist">vgm artist</span><i class="cur" aria-hidden="true"></i></p></div>
+      <div class="facts">
+        <div class="sticker"><span class="num">3</span><span class="lbl">years<small>making music</small></span></div>
+        <div class="sticker pl"><span class="flag" aria-hidden="true"></span><span class="lbl">Poland<small>based</small></span></div>
+        <div class="sticker age"><span class="num">17</span><span class="lbl">years<small>old</small></span></div>
+      </div>
     </div>
-    <h2 class="find">Find me on:</h2>
-    <div class="links-row">
-      <div class="banner-wrap"><img id="banner-img" src="Banner.png" alt="Toast banner"></div>
-      <nav class="plat" aria-label="Find me on">
-        <a href="https://discord.com/invite/nGv53p79jp" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord"></i></a>
-        <a href="https://soundcloud.com/toast_03" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud"><i class="fa-brands fa-soundcloud"></i></a>
-        <a href="https://open.spotify.com/artist/1LVkmxubewjyPnMDTd29on" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><i class="fa-brands fa-spotify"></i></a>
-        <a href="https://www.youtube.com/@ToastSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
-        <a href="https://www.tiktok.com/@toastsians" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
-        <a href="https://music.apple.com/us/artist/toastw/1863226687" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music"><i class="fa-brands fa-apple"></i></a>
-      </nav>
+    <div class="hero-bottom">
+      <div class="find-col">
+        <h2 class="find">Find me on:</h2>
+        <nav class="plat" aria-label="Find me on">
+          <a href="https://discord.com/invite/nGv53p79jp" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><i class="fa-brands fa-discord"></i></a>
+          <a href="https://soundcloud.com/toast_03" target="_blank" rel="noopener noreferrer" aria-label="SoundCloud" title="SoundCloud"><i class="fa-brands fa-soundcloud"></i></a>
+          <a href="https://open.spotify.com/artist/1LVkmxubewjyPnMDTd29on" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify"><i class="fa-brands fa-spotify"></i></a>
+          <a href="https://www.youtube.com/@ToastSC" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://www.tiktok.com/@toastsians" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+          <a href="https://music.apple.com/us/artist/toastw/1863226687" target="_blank" rel="noopener noreferrer" aria-label="Apple Music" title="Apple Music"><i class="fa-brands fa-apple"></i></a>
+        </nav>
+      </div>
+      <div class="banner-wrap"><img id="banner-img" src="Banner.png" alt="Toast banner"><canvas id="smear" aria-hidden="true"></canvas></div>
     </div>
   </section>
 
@@ -2448,7 +2580,25 @@
     <div id="submit-status"></div>
     </div>
   </div>
+<!-- ====== NEWEST RELEASE PLAYER ====== -->
+<div id="release-zone">
+  <div id="release-panel">
+    <button id="release-label" type="button" aria-label="show or hide the newest release player"><span id="release-label-text">Newest release</span></button>
+    <div id="release-body">
+    <div id="release-main">
+      <img id="release-art" alt="" hidden>
+      <button id="release-play" type="button" aria-label="play a snippet">&#9654;</button>
+      <div id="release-info">
+        <div id="release-title">loading...</div>
+        <div id="release-sub"><span id="release-time">preview</span><button id="release-open" type="button">Stream on all platforms</button></div>
+      </div>
+    </div>
+    <canvas id="release-wave"></canvas>
+    </div>
+  </div>
 </div>
+</div>
+<button id="rel-peek" type="button"><span>&#9660;</span> newest release <span>&#9660;</span></button>
 
 <!-- ====== EVENT RESULTS PAGE ====== -->
 <div id="results-view" hidden>
@@ -2634,23 +2784,6 @@
   <button id="submissions-tab" type="button">event results</button>
 </div>
 
-<!-- ====== NEWEST RELEASE PLAYER ====== -->
-<div id="release-zone">
-  <div id="release-panel">
-    <button id="release-label" type="button" aria-label="show or hide the newest release player"><span id="release-label-text">&#9835; Newest release &#9834;</span></button>
-    <div id="release-body">
-    <div id="release-main">
-      <img id="release-art" alt="" hidden>
-      <button id="release-play" type="button" aria-label="play a snippet">&#9654;</button>
-      <div id="release-info">
-        <div id="release-title">loading...</div>
-        <div id="release-sub"><span id="release-time">preview</span><button id="release-open" type="button">Stream on all platforms</button></div>
-      </div>
-    </div>
-    <canvas id="release-wave"></canvas>
-    </div>
-  </div>
-</div>
 <iframe id="sc-probe" title="" tabindex="-1" aria-hidden="true" allow="autoplay" style="position:fixed;left:-9999px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;"></iframe>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -6912,12 +7045,77 @@
   var root = document.documentElement, gate = document.getElementById('gate'), btn = document.getElementById('gate-btn');
   if (!gate || !btn) { root.classList.remove('gate'); return; }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* "vgm artist" types itself out */
+  function typeVgm() {
+    var el = document.getElementById('vgm-text');
+    if (!el) return;
+    var txt = 'vgm artist', i = 0, glyphs = '#%&@$*+=<>?/';
+    el.textContent = '';
+    if (reduce) { el.textContent = txt; return; }
+    setTimeout(function step() {
+      if (i >= txt.length) return;
+      var n = 0;
+      (function scramble() {                       // the next letter flickers through random symbols first
+        if (n++ < 3 && txt[i] !== ' ') {
+          el.textContent = txt.slice(0, i) + glyphs[Math.floor(Math.random() * glyphs.length)];
+          setTimeout(scramble, 28);
+        } else { el.textContent = txt.slice(0, ++i); setTimeout(step, 45); }
+      })();
+    }, 500);
+  }
+
+  /* the banner melts: its bottom row of pixels is pulled down into drips */
+  var bimg = document.getElementById('banner-img'), smear = document.getElementById('smear');
+  function drawSmear() {
+    if (!bimg || !smear || !bimg.complete || !bimg.naturalWidth) return;
+    var d = Math.min(2, window.devicePixelRatio || 1), W = smear.clientWidth, H = smear.clientHeight;
+    if (!W || !H) return;
+    smear.width = Math.round(W * d); smear.height = Math.round(H * d);
+    var g = smear.getContext('2d');
+    g.setTransform(d, 0, 0, d, 0, 0);
+    g.clearRect(0, 0, W, H);
+    var iw = bimg.naturalWidth, ih = bimg.naturalHeight, COLS = Math.max(30, Math.round(W / 5)), cw = W / COLS;
+    var seed = 7;
+    function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    var len = [];
+    for (var i = 0; i < COLS; i++) len.push(0.2 + 0.8 * Math.pow(rnd(), 1.5));
+    for (var k = 0; k < 2; k++) for (var j = 1; j < COLS - 1; j++) len[j] = (len[j - 1] + len[j] * 2 + len[j + 1]) / 4;   // neighbouring drips flow together
+    for (var c = 0; c < COLS; c++) {
+      var sx = Math.floor(c / COLS * iw), sw = Math.max(1, Math.ceil(iw / COLS));
+      g.drawImage(bimg, sx, ih - 2, sw, 2, c * cw - 0.5, -1, cw + 1, H * len[c] + 1);
+      // a rounded drop at the end of each drip
+      g.save(); g.beginPath(); g.arc(c * cw + cw / 2, H * len[c], cw * 0.6, 0, 6.2832); g.clip();
+      g.drawImage(bimg, sx, ih - 2, sw, 2, c * cw - cw * 0.2, H * len[c] - cw, cw * 1.4, cw * 2);
+      g.restore();
+    }
+    g.globalCompositeOperation = 'destination-out';      // the drips fade out toward their ends
+    var gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.4, 'rgba(0,0,0,0.2)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+  }
+  if (bimg) {
+    if (bimg.complete) drawSmear(); else bimg.addEventListener('load', drawSmear);
+    bimg.addEventListener('error', function () { bimg.parentNode.style.visibility = 'hidden'; });
+    window.addEventListener('resize', function () { clearTimeout(drawSmear._t); drawSmear._t = setTimeout(drawSmear, 150); });
+  }
+
+  /* the tab at the bottom: scrolls down to the newest release, slides away once you're there */
+  var peek = document.getElementById('rel-peek'), relZone = document.getElementById('release-zone');
+  if (peek && relZone) {
+    peek.addEventListener('click', function () { relZone.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+    var check = function () { peek.classList.toggle('away', window.scrollY > window.innerHeight * 0.3 || document.getElementById('main-view').hidden); };
+    window.addEventListener('scroll', check, { passive: true });
+    setInterval(check, 500);
+    check();
+  }
+
   btn.addEventListener('click', function () {
     if (!root.classList.contains('gate')) return;
     var H = window.innerHeight, EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
     // top to bottom on the page: the higher things arrive first
-    var parts = Array.prototype.slice.call(document.querySelectorAll('#hero > .glitch, #hero > .vgm, #hero > .facts, #hero > .find, #hero .banner-wrap, #hero .plat'));
-    var extras = ['tab-zone', 'mp', 'settings', 'release-zone'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    var parts = Array.prototype.slice.call(document.querySelectorAll('#hero .glitch, #hero .vgm, #hero .facts .sticker, #hero .find, #hero .plat, #hero .banner-wrap'));
+    var extras = ['tab-zone', 'mp', 'settings', 'rel-peek'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
     root.classList.remove('gate');
     if (!reduce && gate.animate) {
       gate.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, easing: 'ease-out', fill: 'forwards' }).onfinish = function () { gate.remove(); };
@@ -6929,6 +7127,7 @@
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 600 + i * 80, easing: 'ease-out', fill: 'backwards' });
       });
     } else gate.remove();
+    typeVgm();
   });
 })();
 </script>
